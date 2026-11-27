@@ -5,6 +5,7 @@ import 'package:una_dating/data.dart';
 import 'package:una_dating/navigation.dart';
 import 'package:una_dating/session.dart';
 import 'package:una_dating/widgets/deck_actions.dart';
+import 'package:una_dating/widgets/pieces.dart';
 import 'package:una_dating/widgets/profile_view.dart';
 
 /// Opens [profile] in full as a page. From the deck, [onDecision] puts a
@@ -14,6 +15,9 @@ void openProfile(
   Profile profile, {
   ValueChanged<Swipe>? onDecision,
 }) {
+  // From the deck they are there already; from a conversation or Likes
+  // they load while the page slides in.
+  precachePhotos(context, profile.photos);
   context.pushPage<void>(
     (context) => ProfilePage(profile: profile, onDecision: onDecision),
   );

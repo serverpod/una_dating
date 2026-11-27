@@ -71,7 +71,7 @@ class ProfileView extends StatelessWidget {
                 semanticLabel: '${profile.name}’s photos',
                 children: [
                   for (final photo in profile.photos)
-                    Image.asset(photo, fit: BoxFit.cover),
+                    RevealImage.asset(photo, fit: BoxFit.cover),
                 ],
               ),
             ),
@@ -454,7 +454,7 @@ class _PhotoGrid extends StatelessWidget {
               for (final photo in photos.take(6))
                 SizedBox.square(
                   dimension: side,
-                  child: Image.asset(photo, fit: BoxFit.cover),
+                  child: RevealImage.asset(photo, fit: BoxFit.cover),
                 ),
             ],
           ),

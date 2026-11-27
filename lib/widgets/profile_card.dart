@@ -59,11 +59,13 @@ class ProfileCard extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             const ColoredBox(color: Color(0xFF2A1A22)),
-            Image.asset(
+            // The deck precaches what comes next, so this is there at once;
+            // otherwise the card's own colour shows until it is revealed.
+            RevealImage.asset(
               photos[index],
               fit: BoxFit.cover,
               alignment: const Alignment(0, -.4),
-              gaplessPlayback: true,
+              placeholder: const SizedBox.expand(),
               semanticLabel:
                   '${profile.name}, photo ${index + 1} of ${photos.length}',
             ),

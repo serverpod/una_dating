@@ -13,6 +13,9 @@ import 'package:una_dating/widgets/safety.dart';
 /// page of its own on a phone.
 void openChat(BuildContext context, Match match) {
   context.datingNow.markRead(match);
+  // Their profile is beside the conversation on a desktop and a tap away
+  // on a phone.
+  precachePhotos(context, match.profile.photos);
   if (isWideShell(context)) {
     destinationProvider.of(context).value = Destination.messages;
     openThreadProvider.of(context).value = match.profile.id;
@@ -528,7 +531,7 @@ class _MessageRow extends StatelessWidget {
     } else if (message.photo != null) {
       content = ClipRRect(
         borderRadius: theme.radii.xl2,
-        child: Image.asset(
+        child: RevealImage.asset(
           message.photo!,
           width: 200,
           height: 250,

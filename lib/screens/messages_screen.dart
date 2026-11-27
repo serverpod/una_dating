@@ -110,7 +110,7 @@ class _MatchTile extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: theme.radii.xl,
-                  child: Image.asset(
+                  child: RevealImage.asset(
                     profile.photos.first,
                     width: 96,
                     height: 124,
@@ -201,14 +201,17 @@ class LikesTile extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     if (likes.isNotEmpty && session.gold)
-                      Image.asset(likes.first.photos.first, fit: BoxFit.cover)
+                      RevealImage.asset(
+                        likes.first.photos.first,
+                        fit: BoxFit.cover,
+                      )
                     else if (likes.isNotEmpty)
                       ImageFiltered(
                         imageFilter: ui.ImageFilter.blur(
                           sigmaX: 12,
                           sigmaY: 12,
                         ),
-                        child: Image.asset(
+                        child: RevealImage.asset(
                           likes.first.photos.first,
                           fit: BoxFit.cover,
                         ),

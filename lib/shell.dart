@@ -39,12 +39,13 @@ class _DatingShellState extends State<DatingShell> {
     super.didChangeDependencies();
     if (_precached) return;
     _precached = true;
-    // The first cards and every portrait are on the first screens: decode
-    // them up front, so the deck opens with its pictures.
-    for (final p in profilesById.values) {
-      precacheImage(AssetImage(p.avatar), context);
-    }
-    precacheImage(const AssetImage(MyProfile.avatar), context);
+    // Every portrait is on the first screens, and two of them are the match
+    // moment's: decode them up front, so they are there rather than
+    // revealed. (The deck precaches its own cards.)
+    precachePhotos(context, [
+      for (final p in profilesById.values) p.avatar,
+      MyProfile.avatar,
+    ]);
   }
 
   @override
@@ -502,7 +503,7 @@ class _MatchesGrid extends StatelessWidget {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Image.asset(
+                          RevealImage.asset(
                             m.profile.photos.first,
                             fit: BoxFit.cover,
                           ),

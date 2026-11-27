@@ -6,6 +6,7 @@ import 'package:una/una.dart';
 import 'package:una_dating/brand.dart';
 import 'package:una_dating/data.dart';
 import 'package:una_dating/session.dart';
+import 'package:una_dating/widgets/pieces.dart';
 import 'package:una_dating/widgets/profile_card.dart';
 
 /// Drives a [SwipeDeck] from outside: the buttons under it and the keys.
@@ -115,6 +116,7 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
     }
     final oldTop = oldWidget.profiles.firstOrNull;
     if (oldTop?.id != _top?.id) {
+      _precache();
       // Moving the controllers here would tell the buttons during a build:
       // they hear of it after the frame instead.
       _quiet = true;
@@ -143,12 +145,17 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
     _precache();
   }
 
+  /// Loads what the deck shows next, so a swipe never lands on a
+  /// placeholder: every photo of the top card (a tap steps through them,
+  /// and the profile opens on them), and the first photo of the three
+  /// cards after it — the two beneath it and the one that comes up when
+  /// it goes. Asked again whenever another card comes to the top.
   void _precache() {
-    for (final p in widget.profiles.take(3)) {
-      for (final photo in p.photos) {
-        precacheImage(AssetImage(photo), context);
-      }
-    }
+    final top = _top;
+    precachePhotos(context, [
+      ...?top?.photos,
+      for (final p in widget.profiles.skip(1).take(3)) p.photos.first,
+    ]);
   }
 
   @override

@@ -316,7 +316,7 @@ class _PhotoSlot extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(photo, fit: BoxFit.cover),
+            RevealImage.asset(photo, fit: BoxFit.cover),
             if (main)
               Positioned(
                 left: 8,

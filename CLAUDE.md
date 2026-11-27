@@ -73,6 +73,15 @@ copies.
   read it in a `Builder` in `body`.
 - Nothing is a dead end: a control with nowhere to go answers with a toast
   (`showDemoToast`). Nothing is ever charged: Gold is a switch.
+- **Photographs are `RevealImage`s**, and what comes next is precached
+  (`precachePhotos`) so a swipe never lands on a placeholder: the deck,
+  whenever another card comes to the top, loads every photo of the top
+  card and the first photo of the three after it; `openProfile` and
+  `openChat` load the profile's photos; the shell loads every portrait,
+  which is what the match moment shows. A card's placeholder is its own
+  dark colour (`placeholder: SizedBox.expand()`), and the match moment's
+  portraits are a `ClipOval` between a shadow and a foreground ring, as
+  the decoration image they replace painted them.
 
 ## Tests
 

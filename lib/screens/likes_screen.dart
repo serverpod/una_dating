@@ -186,7 +186,7 @@ class _LikeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     const white = Color(0xFFFFFFFF);
-    final photo = Image.asset(profile.photos.first, fit: BoxFit.cover);
+    final photo = RevealImage.asset(profile.photos.first, fit: BoxFit.cover);
     return Pressable(
       onPressed: onOpen,
       semanticLabel: hidden

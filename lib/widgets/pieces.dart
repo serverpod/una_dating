@@ -1,7 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:una/una.dart';
 import 'package:una_dating/brand.dart';
 import 'package:una_dating/data.dart';
+
+/// Starts loading the photographs [assets] into the image cache, so a
+/// [RevealImage] of one is simply there when it is built.
+void precachePhotos(BuildContext context, Iterable<String> assets) {
+  for (final asset in assets) {
+    unawaited(RevealImage.precache(context, AssetImage(asset)));
+  }
+}
 
 /// A person's portrait in a circle, with an optional ring of the brand
 /// gradient (a new match, someone online).

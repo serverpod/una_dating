@@ -80,6 +80,37 @@ void main() {
       expect(session.lastSwipe, Swipe.pass);
     });
 
+    testWidgets('the deck loads the next cards before they come up', (
+      tester,
+    ) async {
+      Future<bool> cached(String asset) async =>
+          PaintingBinding.instance.imageCache.containsKey(
+            await AssetImage(asset).obtainKey(ImageConfiguration.empty),
+          );
+      Future<void> expectAhead(List<Profile> deck) async {
+        for (final photo in deck.first.photos) {
+          expect(await cached(photo), isTrue, reason: photo);
+        }
+        for (final profile in deck.skip(1).take(3)) {
+          expect(
+            await cached(profile.photos.first),
+            isTrue,
+            reason: profile.id,
+          );
+        }
+      }
+
+      await pumpApp(tester, size: phoneSize);
+      final session = sessionOf(tester);
+      await tester.runAsync(() => expectAhead(session.deck));
+      await tester.tap(find.bySemanticsLabel('Pass'));
+      await settle(tester);
+      expect(session.deck.first.id, 'maya');
+      await tester.tap(find.bySemanticsLabel('Pass'));
+      await settle(tester);
+      await tester.runAsync(() => expectAhead(session.deck));
+    });
+
     testWidgets('a short drag springs back', (tester) async {
       await pumpApp(tester, size: phoneSize);
       final session = sessionOf(tester);

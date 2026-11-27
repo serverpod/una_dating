@@ -91,7 +91,7 @@ class _MatchScreenState extends State<MatchScreen>
         // gradient of the brand's.
         ImageFiltered(
           imageFilter: ui.ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-          child: Image.asset(profile.photos.first, fit: BoxFit.cover),
+          child: RevealImage.asset(profile.photos.first, fit: BoxFit.cover),
         ),
         const DecoratedBox(
           decoration: BoxDecoration(
@@ -299,23 +299,39 @@ class _Portrait extends StatelessWidget {
   final double size;
   final double angle;
 
+  // The shadow, the photo clipped to the circle, and the white ring over
+  // its edge: what a decoration with an image paints, with the photo a
+  // RevealImage (the shell has precached every portrait, so it is there).
   @override
   Widget build(BuildContext context) => Transform.rotate(
     angle: angle,
-    child: Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFFFFFFF), width: 4),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x80000000),
-            blurRadius: 24,
-            offset: Offset(0, 10),
+    child: SizedBox.square(
+      dimension: size,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x80000000),
+              blurRadius: 24,
+              offset: Offset(0, 10),
+            ),
+          ],
+        ),
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFFFFFFFF), width: 4),
           ),
-        ],
-        image: DecorationImage(image: AssetImage(asset), fit: BoxFit.cover),
+          child: ClipOval(
+            child: RevealImage.asset(
+              asset,
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+            ),
+          ),
+        ),
       ),
     ),
   );
