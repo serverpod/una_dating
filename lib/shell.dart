@@ -1,0 +1,622 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_solidart/flutter_solidart.dart';
+import 'package:una/una.dart';
+import 'package:una_dating/app_state.dart';
+import 'package:una_dating/brand.dart';
+import 'package:una_dating/data.dart';
+import 'package:una_dating/navigation.dart';
+import 'package:una_dating/screens/chat_screen.dart';
+import 'package:una_dating/screens/discover_screen.dart';
+import 'package:una_dating/screens/likes_screen.dart';
+import 'package:una_dating/screens/messages_screen.dart';
+import 'package:una_dating/screens/profile_screen.dart';
+import 'package:una_dating/screens/settings_screen.dart';
+import 'package:una_dating/session.dart';
+import 'package:una_dating/widgets/logo.dart';
+import 'package:una_dating/widgets/pieces.dart';
+import 'package:una_dating/widgets/profile_view.dart';
+
+/// Una Dating's chrome around the selected destination.
+///
+/// * **Phone and tablet** — an app bar per destination and the floating
+///   bottom bar: Discover, Likes, Messages and Profile.
+/// * **Desktop** (from [wideShellFrom]) — a panel down the side with you,
+///   your matches and your messages; beside it the deck, a conversation
+///   (with the match's profile beside it on a wide window), Likes or your
+///   profile.
+class DatingShell extends StatefulWidget {
+  const DatingShell({super.key});
+
+  @override
+  State<DatingShell> createState() => _DatingShellState();
+}
+
+class _DatingShellState extends State<DatingShell> {
+  var _precached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_precached) return;
+    _precached = true;
+    // The first cards and every portrait are on the first screens: decode
+    // them up front, so the deck opens with its pictures.
+    for (final p in profilesById.values) {
+      precacheImage(AssetImage(p.avatar), context);
+    }
+    precacheImage(const AssetImage(MyProfile.avatar), context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= wideShellFrom;
+        return SignalBuilder(
+          builder: (context, _) {
+            final destination = destinationProvider.of(context).value;
+            final thread = openThreadProvider.of(context).value;
+            final tab = panelTabProvider.of(context).value;
+            return wide
+                ? _DesktopShell(
+                    destination: destination,
+                    thread: thread,
+                    tab: tab,
+                  )
+                : _PhoneShell(destination: destination);
+          },
+        );
+      },
+    );
+  }
+}
+
+List<NavigationDestination> _destinations(DatingSession session) => [
+  const NavigationDestination(
+    icon: PhosphorIcon(PhosphorIconsRegular.cards),
+    selectedIcon: PhosphorIcon(PhosphorIconsFill.cards),
+    label: 'Discover',
+  ),
+  NavigationDestination(
+    icon: const PhosphorIcon(PhosphorIconsRegular.heartStraight),
+    selectedIcon: const PhosphorIcon(PhosphorIconsFill.heartStraight),
+    label: 'Likes',
+    badgeCount: session.likesYou.length,
+  ),
+  NavigationDestination(
+    icon: const PhosphorIcon(PhosphorIconsRegular.chatsCircle),
+    selectedIcon: const PhosphorIcon(PhosphorIconsFill.chatsCircle),
+    label: 'Messages',
+    badgeCount: session.unreadCount,
+  ),
+  const NavigationDestination(
+    icon: PhotoAvatar(MyProfile.avatar, initials: 'A', size: 26),
+    label: 'Profile',
+  ),
+];
+
+class _PhoneShell extends StatelessWidget {
+  const _PhoneShell({required this.destination});
+
+  final Destination destination;
+
+  @override
+  Widget build(BuildContext context) {
+    final session = context.dating;
+    return NavigationScaffold(
+      layout: NavigationLayout.bottomBar,
+      selectedIndex: destination.index,
+      onDestinationSelected: (i) => context.goTo(Destination.values[i]),
+      destinations: _destinations(session),
+      mobileAppBar: _PhoneAppBar(destination: destination),
+      body: DestinationStack(
+        index: destination.index,
+        builders: [
+          (context) => const DiscoverScreen(),
+          (context) => const LikesScreen(),
+          (context) => const MessagesScreen(),
+          (context) => const ProfileScreen(),
+        ],
+      ),
+    );
+  }
+}
+
+class _PhoneAppBar extends StatelessWidget {
+  const _PhoneAppBar({required this.destination});
+
+  final Destination destination;
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = IconButton(
+      icon: const PhosphorIcon(PhosphorIconsRegular.slidersHorizontal),
+      semanticLabel: 'Settings',
+      onPressed: () => openSettings(context),
+    );
+    return switch (destination) {
+      Destination.discover => AppBar(
+        title: DatingLogo(onPressed: () => context.goTo(Destination.discover)),
+        actions: [
+          IconButton(
+            icon: const PhosphorIcon(PhosphorIconsRegular.shieldCheck),
+            semanticLabel: 'Safety centre',
+            onPressed: () => showDemoToast(
+              context,
+              'Safety centre',
+              description: 'Meet in public, tell a friend, trust your gut.',
+            ),
+          ),
+          settings,
+        ],
+      ),
+      Destination.likes => const AppBar(title: Text('Likes')),
+      Destination.messages => const AppBar(title: Text('Messages')),
+      Destination.profile => AppBar(
+        title: const Text('Profile'),
+        actions: [settings],
+      ),
+    };
+  }
+}
+
+class _DesktopShell extends StatelessWidget {
+  const _DesktopShell({
+    required this.destination,
+    required this.thread,
+    required this.tab,
+  });
+
+  final Destination destination;
+  final String? thread;
+  final int tab;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final session = context.dating;
+    final match = thread == null ? null : session.matchWith(thread!);
+    final wide = MediaQuery.sizeOf(context).width >= 1280;
+    final Widget main;
+    if (match != null) {
+      main = Row(
+        children: [
+          Expanded(
+            child: ChatView(
+              key: ValueKey(match.profile.id),
+              match: match,
+              showHeader: true,
+            ),
+          ),
+          if (wide)
+            Container(
+              width: 380,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.card,
+                border: BorderDirectional(
+                  start: BorderSide(color: theme.colorScheme.border),
+                ),
+              ),
+              child: ProfileView(
+                key: ValueKey('profile-${match.profile.id}'),
+                profile: match.profile,
+              ),
+            ),
+        ],
+      );
+    } else {
+      main = DestinationStack(
+        index: destination == Destination.messages
+            ? Destination.discover.index
+            : destination.index,
+        builders: [
+          (context) => const DiscoverScreen(),
+          (context) => const LikesScreen(),
+          (context) => const DiscoverScreen(),
+          (context) => const ProfileScreen(),
+        ],
+      );
+    }
+    return Scaffold(
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 360,
+            child: _Panel(tab: tab, thread: thread, destination: destination),
+          ),
+          Expanded(
+            child: ColoredBox(
+              color: theme.colorScheme.background,
+              child: main,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The desktop's side panel: you at the top, then your matches or your
+/// messages.
+class _Panel extends StatelessWidget {
+  const _Panel({
+    required this.tab,
+    required this.thread,
+    required this.destination,
+  });
+
+  final int tab;
+  final String? thread;
+  final Destination destination;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final session = context.dating;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.card,
+        border: BorderDirectional(end: BorderSide(color: scheme.border)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _PanelHeader(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+            child: TabBar<int>(
+              value: tab,
+              expandTabs: true,
+              variant: TabBarVariant.segmented,
+              onChanged: (t) => panelTabProvider.of(context).value = t,
+              tabs: [
+                Tab(
+                  value: 0,
+                  child: Text('Matches · ${session.matches.length}'),
+                ),
+                Tab(
+                  value: 1,
+                  trailing: session.unreadCount > 0
+                      ? Container(
+                          width: 8,
+                          height: 8,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: brandGradient,
+                          ),
+                        )
+                      : null,
+                  child: const Text('Messages'),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: tab == 0
+                ? const _MatchesGrid()
+                : SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: ConversationList(selectedId: thread),
+                  ),
+          ),
+          if (!session.gold)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: _GoldPromo(),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Button(
+                    variant:
+                        destination == Destination.discover && thread == null
+                        ? ButtonVariant.secondary
+                        : ButtonVariant.ghost,
+                    leading: const PhosphorIcon(PhosphorIconsFill.cards),
+                    onPressed: () => context.goTo(Destination.discover),
+                    child: const ButtonLabel('Discover'),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Button(
+                    variant: destination == Destination.likes && thread == null
+                        ? ButtonVariant.secondary
+                        : ButtonVariant.ghost,
+                    leading: GradientMask(
+                      gradient: goldGradient,
+                      child: const PhosphorIcon(PhosphorIconsFill.crown),
+                    ),
+                    onPressed: () => context.goTo(Destination.likes),
+                    child: ButtonLabel('Likes · ${session.likesYou.length}'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PanelHeader extends StatelessWidget {
+  const _PanelHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    const white = Color(0xFFFFFFFF);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 18, 10, 18),
+      decoration: const BoxDecoration(gradient: brandGradient),
+      child: Row(
+        children: [
+          Pressable(
+            onPressed: () => context.goTo(Destination.profile),
+            semanticLabel: 'Your profile',
+            builder: (context, states) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: white,
+                  ),
+                  child: const PhotoAvatar(
+                    MyProfile.avatar,
+                    initials: 'A',
+                    size: 40,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'My profile',
+                  style: theme.textTheme.p.copyWith(
+                    color: white,
+                    fontWeight: FontWeight.w700,
+                    decoration: states.contains(WidgetState.hovered)
+                        ? TextDecoration.underline
+                        : null,
+                    decorationColor: white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Spacer(),
+          const _ShellMenu(),
+        ],
+      ),
+    );
+  }
+}
+
+/// The desktop panel's menu: settings, appearance and Liquid Glass.
+class _ShellMenu extends StatelessWidget {
+  const _ShellMenu();
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = themeModeProvider.of(context).value == ThemeMode.dark;
+    final glass = liquidGlassProvider.of(context);
+    const white = Color(0xFFFFFFFF);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton.ghost(
+          icon: PhosphorIcon(
+            dark ? PhosphorIconsRegular.sun : PhosphorIconsRegular.moon,
+            color: white,
+          ),
+          semanticLabel: dark ? 'Light mode' : 'Dark mode',
+          onPressed: () => toggleThemeMode(context),
+        ),
+        DropdownMenu(
+          items: [
+            MenuItem(
+              leading: const PhosphorIcon(PhosphorIconsRegular.gearSix),
+              onPressed: () => openSettings(context),
+              child: const Text('Settings'),
+            ),
+            MenuItem(
+              leading: const PhosphorIcon(PhosphorIconsRegular.drop),
+              items: [
+                for (final mode in LiquidGlassMode.values)
+                  MenuItem(
+                    leading: mode == glass.value
+                        ? const PhosphorIcon(PhosphorIconsBold.check)
+                        : const SizedBox.square(dimension: 16),
+                    onPressed: () => glass.value = mode,
+                    child: Text(switch (mode) {
+                      LiquidGlassMode.auto => 'Automatic',
+                      LiquidGlassMode.always => 'On',
+                      LiquidGlassMode.never => 'Off',
+                    }),
+                  ),
+              ],
+              child: const Text('Liquid Glass'),
+            ),
+            const MenuDivider(),
+            MenuItem(
+              leading: const PhosphorIcon(PhosphorIconsRegular.signOut),
+              onPressed: () => showDemoToast(
+                context,
+                'You stay logged in',
+                description: 'There is nowhere to log out to. Stay a while!',
+              ),
+              child: const Text('Log out'),
+            ),
+          ],
+          builder: (context, controller, _) => IconButton.ghost(
+            icon: const PhosphorIcon(
+              PhosphorIconsRegular.dotsThreeOutline,
+              color: white,
+            ),
+            semanticLabel: 'More',
+            onPressed: controller.toggle,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Every match as a portrait tile, Likes first; new matches carry a dot.
+class _MatchesGrid extends StatelessWidget {
+  const _MatchesGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final session = context.dating;
+    final matches = [...session.newMatches, ...session.conversations];
+    const white = Color(0xFFFFFFFF);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const spacing = 10.0;
+        final w = (constraints.maxWidth - 32 - spacing * 2) / 3;
+        final h = w / .74;
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Wrap(
+            spacing: spacing,
+            runSpacing: spacing,
+            children: [
+              LikesTile(width: w, height: h - 22),
+              for (final m in matches)
+                Pressable(
+                  onPressed: () => openChat(context, m),
+                  semanticLabel: m.profile.name,
+                  pressScale: .96,
+                  builder: (context, states) => SizedBox(
+                    width: w,
+                    height: h,
+                    child: ClipRRect(
+                      borderRadius: theme.radii.xl,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.asset(
+                            m.profile.photos.first,
+                            fit: BoxFit.cover,
+                          ),
+                          const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                stops: [.55, 1],
+                                colors: [Color(0x00000000), Color(0xB3000000)],
+                              ),
+                            ),
+                          ),
+                          if (m.isNew || m.unread)
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: brandGradient,
+                                  border: Border.all(color: white, width: 1.5),
+                                ),
+                              ),
+                            ),
+                          Positioned(
+                            left: 8,
+                            right: 8,
+                            bottom: 8,
+                            child: Text(
+                              m.profile.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.small.copyWith(
+                                color: white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Una Gold, offered at the foot of the desktop panel.
+class _GoldPromo extends StatelessWidget {
+  const _GoldPromo();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    const white = Color(0xFFFFFFFF);
+    final likes = context.dating.likesYou.length;
+    return Pressable(
+      onPressed: () => showUpgrade(context),
+      semanticLabel: 'Get Una Gold',
+      pressScale: .98,
+      builder: (context, states) => Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          gradient: goldGradient,
+          borderRadius: theme.radii.xl,
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFD9822B).withValues(
+                alpha: states.contains(WidgetState.hovered) ? .4 : .22,
+              ),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            const PhosphorIcon(PhosphorIconsFill.crown, color: white, size: 26),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$likes people like you',
+                    style: theme.textTheme.p.copyWith(
+                      color: white,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    'See who with Una Gold',
+                    style: theme.textTheme.small.copyWith(
+                      color: const Color(0xF2FFFFFF),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const PhosphorIcon(
+              PhosphorIconsBold.caretRight,
+              color: white,
+              size: 18,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

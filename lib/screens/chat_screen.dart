@@ -1,0 +1,665 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:una/una.dart';
+import 'package:una_dating/brand.dart';
+import 'package:una_dating/data.dart';
+import 'package:una_dating/navigation.dart';
+import 'package:una_dating/screens/profile_page.dart';
+import 'package:una_dating/session.dart';
+import 'package:una_dating/widgets/pieces.dart';
+import 'package:una_dating/widgets/safety.dart';
+
+/// Opens the conversation with [match]: beside the panel on a desktop, as a
+/// page of its own on a phone.
+void openChat(BuildContext context, Match match) {
+  context.datingNow.markRead(match);
+  if (isWideShell(context)) {
+    destinationProvider.of(context).value = Destination.messages;
+    openThreadProvider.of(context).value = match.profile.id;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    return;
+  }
+  context.pushPage<void>((context) => ChatPage(match: match));
+}
+
+/// A conversation as a page of its own, on a phone.
+class ChatPage extends StatelessWidget {
+  const ChatPage({required this.match, super.key});
+
+  final Match match;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: _Title(match: match),
+        actions: [_ThreadMenu(match: match)],
+      ),
+      body: ChatView(match: match),
+    );
+  }
+}
+
+/// Who the conversation is with: portrait, name and whether they are about.
+class _Title extends StatelessWidget {
+  const _Title({required this.match});
+
+  final Match match;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final profile = match.profile;
+    return Pressable(
+      onPressed: () => openProfile(context, profile),
+      semanticLabel: 'Open ${profile.name}’s profile',
+      builder: (context, states) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PersonAvatar(profile, size: 34, online: profile.online),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        profile.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.p.copyWith(
+                          color: theme.colorScheme.foreground,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (profile.verified) ...[
+                      const SizedBox(width: 4),
+                      const VerifiedSeal(size: 16),
+                    ],
+                  ],
+                ),
+                Text(
+                  context.dating.isTyping(match)
+                      ? 'typing…'
+                      : profile.online
+                      ? 'Online now'
+                      : profile.lastActive,
+                  maxLines: 1,
+                  style: theme.textTheme.caption.copyWith(
+                    color: profile.online || context.dating.isTyping(match)
+                        ? likeColor
+                        : null,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// View profile, video call, unmatch, block and report.
+class _ThreadMenu extends StatelessWidget {
+  const _ThreadMenu({required this.match});
+
+  final Match match;
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = match.profile;
+    return DropdownMenu(
+      items: [
+        MenuItem(
+          leading: const PhosphorIcon(PhosphorIconsRegular.userCircle),
+          onPressed: () => openProfile(context, profile),
+          child: const Text('View profile'),
+        ),
+        MenuItem(
+          leading: const PhosphorIcon(PhosphorIconsRegular.videoCamera),
+          onPressed: () => showDemoToast(
+            context,
+            'Video date with ${profile.name}',
+            description: 'A demo: there is no call behind it.',
+          ),
+          child: const Text('Video date'),
+        ),
+        const MenuDivider(),
+        MenuItem(
+          leading: const PhosphorIcon(PhosphorIconsRegular.heartBreak),
+          onPressed: () => _confirmUnmatch(context, match),
+          child: const Text('Unmatch'),
+        ),
+        MenuItem(
+          leading: const PhosphorIcon(PhosphorIconsRegular.prohibit),
+          onPressed: () => confirmBlock(context, profile),
+          child: const Text('Block'),
+        ),
+        MenuItem(
+          leading: const PhosphorIcon(PhosphorIconsRegular.flag),
+          destructive: true,
+          onPressed: () => showReport(context, profile),
+          child: const Text('Report'),
+        ),
+      ],
+      builder: (context, controller, _) => IconButton.ghost(
+        icon: const PhosphorIcon(PhosphorIconsRegular.dotsThreeOutline),
+        semanticLabel: 'More',
+        onPressed: controller.toggle,
+      ),
+    );
+  }
+}
+
+Future<void> _confirmUnmatch(BuildContext context, Match match) async {
+  final session = context.datingNow;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => Dialog(
+      title: Text('Unmatch ${match.profile.name}?'),
+      description: const Text(
+        'The conversation goes for both of you, and you will not see each '
+        'other again.',
+      ),
+      actions: [
+        Button.outline(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        Button.destructive(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Unmatch'),
+        ),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  session.unmatch(match);
+  openThreadProvider.of(context).value = null;
+  Navigator.of(context).popUntil((route) => route.isFirst);
+}
+
+/// A conversation: the messages, the typing bubble, read receipts, and the
+/// composer with stickers and photos.
+///
+/// With [showHeader] (the desktop's middle) it brings its own bar; a phone's
+/// page has an app bar instead.
+class ChatView extends StatefulWidget {
+  const ChatView({required this.match, this.showHeader = false, super.key});
+
+  final Match match;
+  final bool showHeader;
+
+  @override
+  State<ChatView> createState() => _ChatViewState();
+}
+
+class _ChatViewState extends State<ChatView> {
+  final _text = TextEditingController();
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _text.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _send({String? text, String? photo, String? sticker}) {
+    final value = text ?? _text.text.trim();
+    if (photo == null && sticker == null && value.isEmpty) return;
+    context.datingNow.send(
+      widget.match,
+      text: photo == null && sticker == null ? value : null,
+      photo: photo,
+      sticker: sticker,
+    );
+    if (text == null && photo == null && sticker == null) {
+      _text.clear();
+      _focus.requestFocus();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final session = context.dating;
+    final match = widget.match;
+    final messages = match.messages;
+    final typing = session.isTyping(match);
+    final gap = theme.layoutTheme.gap(GapSize.md);
+    final lastMine = messages.lastWhere(
+      (m) => m.fromMe,
+      orElse: () => Message(id: -1, fromMe: true, sentAt: DateTime(0)),
+    );
+    if (match.unread) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) session.markRead(match);
+      });
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.showHeader) ...[
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: gap, vertical: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _Title(match: match),
+                  ),
+                ),
+                _ThreadMenu(match: match),
+              ],
+            ),
+          ),
+          const Divider(margin: EdgeInsets.zero),
+        ],
+        Expanded(
+          child: messages.isEmpty && !typing
+              ? _EmptyThread(
+                  match: match,
+                  onPick: (t) => _send(text: t),
+                )
+              : ChatList<Message>(
+                  messages: messages,
+                  idOf: (m) => m.id,
+                  sameGroup: (a, b) =>
+                      a.fromMe == b.fromMe &&
+                      b.sentAt.difference(a.sentAt).inMinutes < 20,
+                  directionOf: (m) => m.fromMe
+                      ? ChatBubbleDirection.outgoing
+                      : ChatBubbleDirection.incoming,
+                  padding: EdgeInsets.fromLTRB(gap, gap, gap, gap),
+                  header: _MatchedHeader(match: match),
+                  footer: typing
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              PersonAvatar(match.profile, size: 28),
+                              const SizedBox(width: 8),
+                              const ChatBubble(
+                                direction: ChatBubbleDirection.incoming,
+                                child: TypingIndicator(),
+                              ),
+                            ],
+                          ),
+                        )
+                      : null,
+                  itemBuilder: (context, item) => _MessageRow(
+                    match: match,
+                    item: item,
+                    receipt: item.message.id == lastMine.id
+                        ? (lastMine.read ? 'Read' : 'Sent')
+                        : null,
+                  ),
+                ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            gap,
+            8,
+            gap,
+            gap +
+                (widget.showHeader ? 0 : MediaQuery.paddingOf(context).bottom),
+          ),
+          child: Row(
+            children: [
+              _StickerButton(onPick: (s) => _send(sticker: s)),
+              IconButton.ghost(
+                icon: PhosphorIcon(
+                  PhosphorIconsRegular.image,
+                  color: scheme.tint,
+                ),
+                semanticLabel: 'Send a photo',
+                onPressed: () => _send(
+                  photo:
+                      session.myPhotos[match.messages.length %
+                          session.myPhotos.length],
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: TextField(
+                  controller: _text,
+                  focusNode: _focus,
+                  placeholder: const Text('Type a message'),
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) => _send(),
+                  decoration: UnaDecoration(
+                    color: scheme.muted,
+                    border: UnaBorder.all(
+                      color: const Color(0x00000000),
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              _SendButton(
+                enabled: _text.text.trim().isNotEmpty,
+                onPressed: () => _send(),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SendButton extends StatelessWidget {
+  const _SendButton({required this.enabled, required this.onPressed});
+
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Pressable(
+      onPressed: enabled ? onPressed : null,
+      semanticLabel: 'Send',
+      semanticContainer: true,
+      pressScale: .9,
+      builder: (context, states) => FocusRing(
+        visible: states.contains(WidgetState.focused),
+        borderRadius: theme.radii.full,
+        child: AnimatedContainer(
+          duration: Motion.of(context).normal,
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: enabled ? brandGradient : null,
+            color: enabled ? null : theme.colorScheme.muted,
+          ),
+          child: Center(
+            child: PhosphorIcon(
+              PhosphorIconsFill.paperPlaneRight,
+              size: 18,
+              color: enabled
+                  ? const Color(0xFFFFFFFF)
+                  : theme.colorScheme.mutedForeground,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A popover of stickers.
+class _StickerButton extends StatefulWidget {
+  const _StickerButton({required this.onPick});
+
+  final ValueChanged<String> onPick;
+
+  @override
+  State<_StickerButton> createState() => _StickerButtonState();
+}
+
+class _StickerButtonState extends State<_StickerButton> {
+  final _controller = PopoverController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Popover(
+      controller: _controller,
+      builder: (context) => SizedBox(
+        width: 232,
+        child: Wrap(
+          spacing: 4,
+          runSpacing: 4,
+          children: [
+            for (final s in stickers)
+              Pressable(
+                onPressed: () {
+                  _controller.close();
+                  widget.onPick(s);
+                },
+                semanticLabel: 'Send $s',
+                pressScale: .85,
+                builder: (context, states) => Container(
+                  width: 52,
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: states.contains(WidgetState.hovered)
+                        ? scheme.muted
+                        : null,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(s, style: const TextStyle(fontSize: 30)),
+                ),
+              ),
+          ],
+        ),
+      ),
+      child: IconButton.ghost(
+        icon: PhosphorIcon(PhosphorIconsRegular.smiley, color: scheme.tint),
+        semanticLabel: 'Stickers',
+        onPressed: _controller.toggle,
+      ),
+    );
+  }
+}
+
+/// "You matched with Nadia 2 days ago", over the first message.
+class _MatchedHeader extends StatelessWidget {
+  const _MatchedHeader({required this.match});
+
+  final Match match;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final days = DateTime.now().difference(match.matchedAt).inDays;
+    final when = days == 0
+        ? 'today'
+        : days == 1
+        ? 'yesterday'
+        : '$days days ago';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16, top: 8),
+      child: Column(
+        children: [
+          PersonAvatar(match.profile, size: 64, ring: true),
+          const SizedBox(height: 8),
+          Text(
+            'You matched with ${match.profile.name} $when',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.caption,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MessageRow extends StatelessWidget {
+  const _MessageRow({required this.match, required this.item, this.receipt});
+
+  final Match match;
+  final ChatListItem<Message> item;
+
+  /// "Sent" or "Read", under the last message of yours.
+  final String? receipt;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final message = item.message;
+    final mine = message.fromMe;
+    Widget content;
+    if (message.sticker != null) {
+      content = Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Text(
+          message.sticker!,
+          style: const TextStyle(fontSize: 56, height: 1.1),
+        ),
+      );
+    } else if (message.photo != null) {
+      content = ClipRRect(
+        borderRadius: theme.radii.xl2,
+        child: Image.asset(
+          message.photo!,
+          width: 200,
+          height: 250,
+          fit: BoxFit.cover,
+        ),
+      );
+    } else {
+      content = ChatBubble(
+        direction: mine
+            ? ChatBubbleDirection.outgoing
+            : ChatBubbleDirection.incoming,
+        showTail: item.isLastInGroup,
+        color: mine ? scheme.primary : null,
+        foregroundColor: mine ? scheme.primaryForeground : null,
+        child: Text(message.text ?? ''),
+      );
+    }
+    final showTime =
+        item.previous == null ||
+        message.sentAt.difference(item.previous!.sentAt).inMinutes > 45;
+    return Column(
+      crossAxisAlignment: mine
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (showTime)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Center(
+              child: Text(
+                '${ago(message.sentAt)} · ${clock(message.sentAt)}',
+                style: theme.textTheme.caption,
+              ),
+            ),
+          ),
+        if (mine)
+          content
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              SizedBox(
+                width: 28,
+                child: item.isLastInGroup
+                    ? PersonAvatar(match.profile, size: 28)
+                    : null,
+              ),
+              const SizedBox(width: 8),
+              Flexible(child: content),
+            ],
+          ),
+        if (receipt != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4, right: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (receipt == 'Read')
+                  PhosphorIcon(
+                    PhosphorIconsBold.checks,
+                    size: 14,
+                    color: scheme.tint,
+                  ),
+                const SizedBox(width: 4),
+                Text(receipt!, style: theme.textTheme.caption),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A new match with nothing said yet: their portrait and three openers.
+class _EmptyThread extends StatelessWidget {
+  const _EmptyThread({required this.match, required this.onPick});
+
+  final Match match;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final profile = match.profile;
+    return Center(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(theme.layoutTheme.gap(GapSize.lg)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PersonAvatar(profile, size: 104, ring: true),
+              const SizedBox(height: 14),
+              Text(
+                'You matched with ${profile.name}',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.h3.copyWith(
+                  color: theme.colorScheme.foreground,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Break the ice: you both like ${_shared(context, profile)}.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.muted,
+              ),
+              const SizedBox(height: 20),
+              for (final line in icebreakers)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Button.outline(
+                    style: const ButtonTheme(width: double.infinity),
+                    leading: const Text('💬'),
+                    onPressed: () => onPick(line),
+                    child: ButtonLabel(line),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _shared(BuildContext context, Profile profile) {
+    final mine = context.dating.myInterests;
+    final shared = profile.interests.where(mine.contains).toList();
+    if (shared.isEmpty) return profile.interests.first.toLowerCase();
+    return shared.take(2).map((s) => s.toLowerCase()).join(' and ');
+  }
+}

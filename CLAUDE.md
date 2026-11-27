@@ -1,0 +1,95 @@
+# Working notes for `una_dating`
+
+**Una Dating** is a fictional dating app built entirely from
+[`una`](https://github.com/vlidholt/una) widgets: one of the example apps
+that show the package in a real product. It deploys to
+<https://vlidholt.github.io/una_dating/> on every push to `main`.
+
+`una`'s own `CLAUDE.md` is the reference for the package — theme
+architecture, motion, glass, overlays, Flutter gotchas, test habits — and
+Una Social, Una Cowork and Una Banking (`vlidholt/una_social`,
+`una_cowork`, `una_banking`) are the sibling apps whose setup this one
+copies.
+
+## Depending on una
+
+- `pubspec.yaml` takes `una` from git (`main`); `pubspec.lock` pins the
+  commit. Move it with `flutter pub upgrade una` and commit the lock.
+- A **gitignored** `pubspec_overrides.yaml` points it at a local checkout.
+  With it in place the lock records a path: never commit that lock.
+- Only the public barrel (`package:una/una.dart`); no Material.
+
+## The app
+
+- `main.dart` builds the themes once per (brightness, Liquid Glass) pair:
+  the default style on `ColorScheme.fromSeed(brandSeed, neutral:
+  brandNeutral)`, text in Bricolage Grotesque through a static
+  `GoogleFonts` tear-off. Light is the default theme mode. On the web it
+  disables the browser's own context menu.
+- `brand.dart`: the colours that are the brand's own rather than a role in
+  the scheme — the gradient, and like (green), pass (rose), super like
+  (blue), rewind and Gold (gold), boost (violet).
+- `data.dart`: every profile (`deckProfiles` in deck order; Nadia, Mateo and
+  Hana are matches from the start), you (`MyProfile`), the interests and
+  prompts to choose from, openers and stickers. A profile's photos are
+  `assets/images/<id>_<n>.jpg` and its portrait `avatar_<id>.jpg`, unless
+  `photoList`/`avatarAsset` say otherwise (your own card does).
+- `session.dart`: `DatingSession`, a `ChangeNotifier` with the deck and its
+  history (for rewind), matches and messages (a reply is typed and sent on
+  `Timer`s that `dispose` cancels), likes, Gold, your profile and settings.
+  `SessionScope` (an `InheritedNotifier`, put in by `App`'s builder) is what
+  `context.dating` reads; `context.datingNow` is for callbacks.
+- `shell.dart`: below 1024 a `NavigationScaffold` with the bottom bar and an
+  app bar per destination; from 1024 a panel (you, matches, messages, Gold)
+  beside the middle, which shows the deck, Likes, your profile or — when
+  `openThreadProvider` names one — a conversation with the match's profile
+  beside it from 1280. `openChat` picks the right one.
+- `widgets/swipe_deck.dart` is the hero. The top card is driven by two
+  `SpringController`s; a released card becomes a `_Leaving` with its own
+  pair, flying off on a spring that starts from the fling's velocity, so a
+  new top card can be grabbed while the last one is still in the air. The
+  cards beneath grow into place with the top card's progress. The
+  `DeckController` swipes from outside (buttons, keys, the profile page),
+  brings a rewound card back from where it went, and publishes the drag so
+  `DeckActions` fill with their colour. Moving the controllers in
+  `didUpdateWidget` would notify those buttons during a build: the deck is
+  quiet there and reports after the frame.
+- `widgets/profile_card.dart` is a card: photo segments, a tap on either
+  side steps through the photos, and each photo shows something else (who,
+  bio, interests, a prompt). `widgets/profile_view.dart` is the whole
+  profile, a page on a phone and a panel on a desktop.
+- `widgets/match_overlay.dart`: the match moment, pushed as a translucent
+  route on the root navigator; the confetti is a painter on one controller.
+
+## Rules the screens follow
+
+- Copy theme text styles, never a bare `TextStyle(fontWeight:)` for a
+  whole text.
+- **A `Button` lays its label out at its natural width.** A label in a
+  button that is given less room is a `ButtonLabel`.
+- **Read the bars' insets inside the `Scaffold`.** A page's `Scaffold` lays
+  its app bar over the body and tells the body in `MediaQuery`; read above
+  it, the padding is zero and the content starts under the bar. The pages
+  read it in a `Builder` in `body`.
+- Nothing is a dead end: a control with nowhere to go answers with a toast
+  (`showDemoToast`). Nothing is ever charged: Gold is a switch.
+
+## Tests
+
+- `test/screens_test.dart` builds every destination, the pages, the flows,
+  the match moment and the empty deck at a phone's, a tablet's and a
+  desktop's size, light and dark; an overflow fails it. The test font is
+  wider than the real one.
+- `test/interactions_test.dart`: the session's rules, and in the app the
+  like button and a match, a drag that passes and one that springs back,
+  rewind, the arrow keys, a conversation that is read and answered, Gold,
+  editing the profile and blocking.
+- `pumpAndSettle` never returns here (springs, typing, confetti); pump
+  fixed frames with `settle`.
+
+## Screenshots
+
+`docs/desktop.png` is headless Chrome at 1440 × 900 on a local build
+(`--virtual-time-budget=60000 --run-all-compositor-stages-before-draw`);
+headless Chrome will not lay out narrower than about 500, so
+`docs/phone.jpg` is the phone layout at 500 × 1000, scaled down.
