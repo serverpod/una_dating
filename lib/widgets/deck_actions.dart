@@ -31,6 +31,9 @@ class DeckActions extends StatelessWidget {
   /// Whether there is a card to act on.
   final bool enabled;
 
+  /// The row's height: its largest buttons'.
+  static const height = 64.0;
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Offset>(
@@ -53,7 +56,7 @@ class DeckActions extends StatelessWidget {
             DeckButton(
               icon: PhosphorIconsBold.x,
               color: passColor,
-              size: 64,
+              size: height,
               iconSize: 30,
               fill: pass,
               semanticLabel: 'Pass',
@@ -75,7 +78,7 @@ class DeckActions extends StatelessWidget {
             DeckButton(
               icon: PhosphorIconsFill.heart,
               color: likeColor,
-              size: 64,
+              size: height,
               iconSize: 30,
               fill: like,
               semanticLabel: 'Like',

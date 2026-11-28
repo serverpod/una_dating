@@ -41,6 +41,10 @@ class DeckController extends ChangeNotifier {
 /// speed; short of it, it springs back. The cards below grow into place as
 /// the top one leaves, and a new top card can be taken hold of while the
 /// last one is still in the air.
+///
+/// [fullBleed] is the phone's deck: the cards fill the screen with square
+/// corners, rounding as they are dragged away, and the card beneath waits
+/// a little smaller, centred, growing to fill the screen.
 class SwipeDeck extends StatefulWidget {
   const SwipeDeck({
     required this.profiles,
@@ -48,6 +52,8 @@ class SwipeDeck extends StatefulWidget {
     required this.onSwiped,
     required this.onOpen,
     required this.empty,
+    this.fullBleed = false,
+    this.overlayPadding = EdgeInsets.zero,
     super.key,
   });
 
@@ -64,6 +70,13 @@ class SwipeDeck extends StatefulWidget {
 
   /// What shows when the deck is empty.
   final Widget empty;
+
+  /// Whether the cards fill the screen, square-cornered at rest.
+  final bool fullBleed;
+
+  /// How much of each card the screen's chrome covers (see
+  /// [ProfileCard.overlayPadding]); the stamps keep clear of it too.
+  final EdgeInsets overlayPadding;
 
   @override
   State<SwipeDeck> createState() => _SwipeDeckState();
@@ -352,6 +365,17 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
   double _angle(double x, double tilt) =>
       _size.width == 0 ? 0 : (x / _size.width) * .32 * tilt;
 
+  /// How far a card at [x], [y] has gone, from 0 at rest to 1 at the line.
+  double _progress(double x, double y) => _size.isEmpty
+      ? 0
+      : math.max(x.abs() / _lineX, -y / _lineY).clamp(0.0, 1.0);
+
+  /// A card's corners: always rounded in a framed deck; in a full-bleed one
+  /// square at rest and rounding by [t], how far it is from resting.
+  BorderRadius _radius(double t) => widget.fullBleed
+      ? BorderRadius.all(Radius.circular(cardRadius.topLeft.x * t))
+      : cardRadius;
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -364,10 +388,7 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
           builder: (context, _) {
             // How far the top card has gone, from 0 to 1: the cards
             // beneath grow into place with it.
-            final progress = (math.max(
-              _x.value.abs() / _lineX,
-              -_y.value / _lineY,
-            )).clamp(0.0, 1.0);
+            final progress = _progress(_x.value, _y.value);
             return Stack(
               clipBehavior: Clip.none,
               children: [
@@ -385,8 +406,12 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
   }
 
   Widget _backCard(Profile profile, int depth, double progress) {
-    double scale(double d) => 1 - .045 * d;
-    double offset(double d) => 9 * d;
+    final full = widget.fullBleed;
+    // A framed deck peeks the next cards out below the top one; a
+    // full-bleed one shows the next card only as the top one moves, a
+    // little smaller in the middle of the screen.
+    double scale(double d) => 1 - (full ? .06 : .045) * d;
+    double offset(double d) => full ? 0 : 9 * d;
     final d = depth - progress;
     return Positioned.fill(
       key: ValueKey(profile.id),
@@ -395,12 +420,14 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
           offset: Offset(0, offset(d)),
           child: Transform.scale(
             scale: scale(d),
-            alignment: Alignment.bottomCenter,
+            alignment: full ? Alignment.center : Alignment.bottomCenter,
             child: RepaintBoundary(
               child: ProfileCard(
                 profile: profile,
                 photoIndex: _photo[profile.id] ?? 0,
                 showDetails: depth == 1,
+                borderRadius: _radius(d.clamp(0.0, 1.0)),
+                overlayPadding: widget.overlayPadding,
               ),
             ),
           ),
@@ -418,6 +445,8 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
         photoIndex: _photo[profile.id] ?? 0,
         onStep: (by) => _step(profile, by),
         onInfo: () => widget.onOpen(profile),
+        borderRadius: _radius(_progress(x, y)),
+        overlayPadding: widget.overlayPadding,
       ),
     );
     return Positioned.fill(
@@ -451,7 +480,11 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
                   fit: StackFit.expand,
                   children: [
                     card,
-                    _Stamps(x: x / _lineX, y: y / _lineY),
+                    _Stamps(
+                      x: x / _lineX,
+                      y: y / _lineY,
+                      padding: widget.overlayPadding,
+                    ),
                   ],
                 ),
               ),
@@ -482,9 +515,12 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
                   child: ProfileCard(
                     profile: l.profile,
                     photoIndex: l.photo,
+                    borderRadius: _radius(_progress(x, y)),
+                    overlayPadding: widget.overlayPadding,
                   ),
                 ),
                 _Stamps(
+                  padding: widget.overlayPadding,
                   x: switch (l.swipe) {
                     Swipe.like => 1,
                     Swipe.pass => -1,
@@ -503,11 +539,14 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
 
 /// LIKE, NOPE and SUPER LIKE, fading in as the card heads their way.
 class _Stamps extends StatelessWidget {
-  const _Stamps({required this.x, required this.y});
+  const _Stamps({required this.x, required this.y, required this.padding});
 
   /// The drag as a share of the line, horizontally and vertically.
   final double x;
   final double y;
+
+  /// What of the card the screen's chrome covers.
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -519,19 +558,19 @@ class _Stamps extends StatelessWidget {
         children: [
           if (like > 0)
             Positioned(
-              top: 48,
+              top: padding.top + 48,
               left: 28,
               child: _Stamp('LIKE', likeColor, -.26, like),
             ),
           if (nope > 0)
             Positioned(
-              top: 48,
+              top: padding.top + 48,
               right: 28,
               child: _Stamp('NOPE', passColor, .26, nope),
             ),
           if (up > 0)
             Positioned(
-              bottom: 150,
+              bottom: padding.bottom + 150,
               left: 0,
               right: 0,
               child: Center(child: _Stamp('SUPER\nLIKE', superColor, -.12, up)),

@@ -15,6 +15,10 @@ const _white = Color(0xFFFFFFFF);
 ///
 /// A tap on the left or right third steps through the photographs; a tap
 /// on the info button (or [onInfo] otherwise) opens the whole profile.
+///
+/// On a phone the card fills the screen under the bars and the deck's
+/// buttons: [overlayPadding] says how much of it they cover, and the
+/// segments, the text and the scrim under it keep clear of that.
 class ProfileCard extends StatelessWidget {
   const ProfileCard({
     required this.profile,
@@ -22,6 +26,8 @@ class ProfileCard extends StatelessWidget {
     this.onStep,
     this.onInfo,
     this.showDetails = true,
+    this.borderRadius = cardRadius,
+    this.overlayPadding = EdgeInsets.zero,
     super.key,
   });
 
@@ -38,14 +44,22 @@ class ProfileCard extends StatelessWidget {
   /// stack is just its photo.
   final bool showDetails;
 
+  final BorderRadius borderRadius;
+
+  /// How much of the card the screen's chrome covers: the bars above, and
+  /// below the bars and the deck's buttons. Zero for a card with nothing
+  /// over it.
+  final EdgeInsets overlayPadding;
+
   @override
   Widget build(BuildContext context) {
     final photos = profile.photos;
     final index = photoIndex.clamp(0, photos.length - 1);
+    final covered = overlayPadding != EdgeInsets.zero;
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        borderRadius: cardRadius,
-        boxShadow: [
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: const [
           BoxShadow(
             color: Color(0x2E1A0612),
             blurRadius: 30,
@@ -54,7 +68,7 @@ class ProfileCard extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: cardRadius,
+        borderRadius: borderRadius,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -71,22 +85,25 @@ class ProfileCard extends StatelessWidget {
             ),
             // A long, soft gradient: the text sits on it, and the photo
             // still reads above it.
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0, .16, .42, .72, 1],
-                  colors: [
-                    Color(0x47000000),
-                    Color(0x00000000),
-                    Color(0x00000000),
-                    Color(0x8C000000),
-                    Color(0xE6000000),
-                  ],
+            if (covered)
+              _CoveredScrim(padding: overlayPadding)
+            else
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0, .16, .42, .72, 1],
+                    colors: [
+                      Color(0x47000000),
+                      Color(0x00000000),
+                      Color(0x00000000),
+                      Color(0x8C000000),
+                      Color(0xE6000000),
+                    ],
+                  ),
                 ),
               ),
-            ),
             if (onStep != null)
               Row(
                 children: [
@@ -107,7 +124,7 @@ class ProfileCard extends StatelessWidget {
               ),
             if (photos.length > 1)
               PositionedDirectional(
-                top: 10,
+                top: overlayPadding.top + 10,
                 start: 10,
                 end: 10,
                 child: _Segments(count: photos.length, index: index),
@@ -116,7 +133,7 @@ class ProfileCard extends StatelessWidget {
               PositionedDirectional(
                 start: 20,
                 end: 20,
-                bottom: 20,
+                bottom: overlayPadding.bottom + 20,
                 child: _Details(
                   profile: profile,
                   index: index,
@@ -126,6 +143,62 @@ class ProfileCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The scrim of a card the bars and buttons lie over, measured from the
+/// edges rather than as a share of the card: a shade under the top bar for
+/// the segments, and a long one from well above the text down under the
+/// buttons and the bottom bar, darkest where the text and buttons are.
+class _CoveredScrim extends StatelessWidget {
+  const _CoveredScrim({required this.padding});
+
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: padding.top + 72,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x59000000), Color(0x00000000)],
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: padding.bottom + 320,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0, .16, .34, .52, 1],
+                colors: [
+                  Color(0x00000000),
+                  Color(0x33000000),
+                  Color(0x8C000000),
+                  Color(0xB3000000),
+                  Color(0xCC000000),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

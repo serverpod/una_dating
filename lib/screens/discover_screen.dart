@@ -17,8 +17,10 @@ import 'package:una_dating/widgets/swipe_deck.dart';
 
 /// The deck: swipe, or use the buttons under it, or the arrow keys.
 ///
-/// On a wide window the top card's whole profile sits beside the deck, so
-/// a decision can be made with everything in view.
+/// On a phone the card is the screen: its photo runs edge to edge under
+/// the bars, and the buttons float over it above the bottom bar. On a wide
+/// window the top card's whole profile sits beside the deck, so a decision
+/// can be made with everything in view.
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
 
@@ -125,6 +127,50 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     final insets = MediaQuery.paddingOf(context);
     final gap = theme.layoutTheme.gap(GapSize.md);
     final deck = session.deck;
+    final actions = DeckActions(
+      controller: _deck,
+      onRewind: _rewind,
+      onBoost: _boost,
+      canRewind: session.canRewind,
+      boostActive: session.boostActive,
+      superLikes: session.superLikes,
+      enabled: deck.isNotEmpty,
+    );
+    final empty = _OutOfPeople(onStartOver: session.recycle);
+    if (theme.formFactor == FormFactor.mobile) {
+      // The insets are the bars' (the scaffold lays them over its body) and
+      // the home indicator's: the photo runs under them, what is on it
+      // keeps clear of them.
+      final actionsBottom = insets.bottom + gap;
+      final covered = EdgeInsets.only(
+        top: insets.top,
+        bottom: actionsBottom + DeckActions.height,
+      );
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: SwipeDeck(
+              profiles: deck,
+              controller: _deck,
+              onSwiped: _onSwiped,
+              onOpen: _open,
+              fullBleed: true,
+              overlayPadding: covered,
+              empty: Padding(
+                padding: covered + EdgeInsets.symmetric(vertical: gap),
+                child: empty,
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            start: 0,
+            end: 0,
+            bottom: actionsBottom,
+            child: actions,
+          ),
+        ],
+      );
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final panel =
@@ -151,22 +197,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         controller: _deck,
                         onSwiped: _onSwiped,
                         onOpen: _open,
-                        empty: _OutOfPeople(onStartOver: session.recycle),
+                        empty: empty,
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-            DeckActions(
-              controller: _deck,
-              onRewind: _rewind,
-              onBoost: _boost,
-              canRewind: session.canRewind,
-              boostActive: session.boostActive,
-              superLikes: session.superLikes,
-              enabled: deck.isNotEmpty,
-            ),
+            actions,
             SizedBox(height: insets.bottom + (roomy ? 28 : gap + 4)),
           ],
         );

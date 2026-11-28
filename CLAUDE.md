@@ -54,6 +54,14 @@ copies.
   `DeckActions` fill with their colour. Moving the controllers in
   `didUpdateWidget` would notify those buttons during a build: the deck is
   quiet there and reports after the frame.
+- **On a phone (`FormFactor.mobile`) the card is the screen.** The deck
+  is `fullBleed`: the photo runs under both bars, square-cornered at rest
+  and rounding as it is dragged away; the card beneath waits a little
+  smaller in the middle. `DeckActions` float over it above the bottom bar,
+  and `overlayPadding` (the bars' insets from the body's `MediaQuery`, plus
+  the buttons) keeps the segments, text, stamps and the card's scrim clear
+  of the chrome. A tablet and a desktop keep the framed card with the
+  buttons under it.
 - `widgets/profile_card.dart` is a card: photo segments, a tap on either
   side steps through the photos, and each photo shows something else (who,
   bio, interests, a prompt). `widgets/profile_view.dart` is the whole

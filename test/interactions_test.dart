@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:una_dating/data.dart';
 import 'package:una_dating/navigation.dart';
 import 'package:una_dating/screens/chat_screen.dart';
+import 'package:una_dating/screens/discover_screen.dart';
 import 'package:una_dating/screens/edit_profile_screen.dart';
 import 'package:una_dating/screens/likes_screen.dart';
 import 'package:una_dating/session.dart';
@@ -109,6 +110,31 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Pass'));
       await settle(tester);
       await tester.runAsync(() => expectAhead(session.deck));
+    });
+
+    testWidgets('on a phone the card is the screen, the buttons over it', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: phoneSize);
+      final card = find.byType(ProfileCard).last;
+      expect(tester.getRect(card), Offset.zero & phoneSize);
+      // The buttons sit above the bottom bar, the name below the top bar
+      // and above the buttons.
+      final insets = MediaQuery.paddingOf(
+        tester.element(find.byType(DiscoverScreen)),
+      );
+      final like = tester.getRect(find.bySemanticsLabel('Like'));
+      expect(like.bottom, lessThanOrEqualTo(phoneSize.height - insets.bottom));
+      final name = tester.getRect(find.textContaining('Sofia').last);
+      expect(name.top, greaterThan(insets.top));
+      expect(name.bottom, lessThan(like.top));
+    });
+
+    testWidgets('on a tablet the card is framed', (tester) async {
+      await pumpApp(tester, size: tabletSize);
+      final card = tester.getRect(find.byType(ProfileCard).last);
+      expect(card.width, lessThan(tabletSize.width));
+      expect(card.top, greaterThan(0));
     });
 
     testWidgets('a short drag springs back', (tester) async {
