@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:una/una.dart';
 import 'package:una_dating/brand.dart';
 
-/// The Una Dating mark — a heart with a spark beside it, on a tile in the
-/// brand's rose-to-magenta gradient — and the wordmark beside it.
+/// The Una Dating mark — a tilted heart, on a tile in the brand's
+/// rose-to-magenta gradient — and the wordmark beside it.
 ///
 /// The same painter draws the web app's icons (see
 /// `test/app_icons_test.dart`).
@@ -120,9 +120,12 @@ class DatingMarkPainter extends CustomPainter {
     canvas.translate(s * inset, s * inset);
     canvas.scale(art / 100);
 
-    // The heart: two lobes meeting at a soft point, tilted a little.
+    // The heart: two lobes meeting at a soft point, tilted a little. Tilted,
+    // its bounds are centred on (-1.4, -.2) and its area on (-.5, -3.3);
+    // it sits between the two, a touch below the middle, where it looks
+    // centred (the lobes carry its weight).
     canvas.save();
-    canvas.translate(47, 54);
+    canvas.translate(51, 51.5);
     canvas.rotate(-8 * math.pi / 180);
     final heart = Path()
       ..moveTo(0, 26)
@@ -140,19 +143,6 @@ class DatingMarkPainter extends CustomPainter {
     canvas.drawPath(heart, Paint()..color = const Color(0xFFFFFFFF));
     canvas.restore();
 
-    // The spark.
-    final spark = Path();
-    const c = Offset(78, 22);
-    const r = 11.0;
-    const w = 3.2;
-    spark
-      ..moveTo(c.dx, c.dy - r)
-      ..quadraticBezierTo(c.dx + w * .6, c.dy - w * .6, c.dx + r, c.dy)
-      ..quadraticBezierTo(c.dx + w * .6, c.dy + w * .6, c.dx, c.dy + r)
-      ..quadraticBezierTo(c.dx - w * .6, c.dy + w * .6, c.dx - r, c.dy)
-      ..quadraticBezierTo(c.dx - w * .6, c.dy - w * .6, c.dx, c.dy - r)
-      ..close();
-    canvas.drawPath(spark, Paint()..color = const Color(0xFFFFFFFF));
     canvas.restore();
   }
 
