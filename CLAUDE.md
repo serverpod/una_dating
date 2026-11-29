@@ -3,7 +3,7 @@
 **Una Dating** is a fictional dating app built entirely from
 [`una`](https://github.com/serverpod/una) widgets: one of the example apps
 that show the package in a real product. It deploys to
-<https://docs.serverpod.dev/una_dating/> on every push to `main`.
+<https://dating.unakit.dev/> on every push to `main`.
 
 Una Social, Una Cowork, Una Banking and Una Scaffolding are sibling apps
 set up the same way. `una`'s own `CLAUDE.md` is the reference for the

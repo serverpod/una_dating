@@ -5,7 +5,7 @@ to remember, conversations, who likes you and your own profile — built
 entirely from the widgets of [una](https://github.com/serverpod/una), a
 Flutter UI package.
 
-**Try it:** <https://docs.serverpod.dev/una_dating/>
+**Try it:** <https://dating.unakit.dev/>
 
 <p>
   <img src="docs/desktop.png" alt="Una Dating on a desktop: your matches down the side, Sofia's card in the middle with the pass, super like and like buttons under it, and her whole profile beside it" width="72%">
