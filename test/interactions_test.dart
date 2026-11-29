@@ -156,6 +156,23 @@ void main() {
       expect(brightnessOf(bar), Brightness.dark);
     });
 
+    testWidgets('a super like rises off the top, frame by frame', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: phoneSize);
+      await tester.tap(find.bySemanticsLabel(RegExp('^Super like')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      // The card on its way out is painted over the rest.
+      final leaving = find.byType(ProfileCard).last;
+      final early = tester.getRect(leaving).top;
+      await tester.pump(const Duration(milliseconds: 150));
+      final later = tester.getRect(leaving).top;
+      expect(early, lessThan(0));
+      expect(later, lessThan(early - 50));
+      await settle(tester, frames: 30);
+    });
+
     testWidgets('a button sends the card off at half a fling\'s pace', (
       tester,
     ) async {

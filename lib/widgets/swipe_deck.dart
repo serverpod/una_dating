@@ -318,7 +318,11 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
     final spring = motion.reduced
         ? MotionSpring.instant
         : MotionSpring(duration: duration);
+    // Both: a super like goes straight up, and with only the sideways
+    // spring listened to it never redrew — the card hung where it was,
+    // stamped, until it vanished.
     x.animation.addListener(_redraw);
+    y.animation.addListener(_redraw);
     Future.wait([
       x.animateTo(target.dx, spring: spring, velocity: velocity.dx).orCancel,
       y.animateTo(target.dy, spring: spring, velocity: velocity.dy).orCancel,
