@@ -100,8 +100,9 @@ class DeckActions extends StatelessWidget {
   }
 }
 
-/// A round button under the deck: an icon in its colour on the card colour,
-/// filling with that colour as [fill] goes to 1.
+/// A round button under the deck, over the photograph: an icon in its
+/// colour on a disc of glass — Liquid Glass on iOS and macOS, frosted
+/// glass elsewhere — filling with that colour as [fill] goes to 1.
 class DeckButton extends StatelessWidget {
   const DeckButton({
     required this.icon,
@@ -129,76 +130,56 @@ class DeckButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final dark = theme.brightness == Brightness.dark;
-    final enabled = onPressed != null;
-    return Pressable(
-      onPressed: onPressed,
-      semanticLabel: semanticLabel,
-      semanticContainer: true,
-      pressScale: .88,
-      builder: (context, states) {
-        final hovered = states.contains(WidgetState.hovered);
-        final f = (hovered ? .14 : 0) + fill * .86;
-        final background = Color.lerp(
-          dark ? scheme.card : const Color(0xFFFFFFFF),
-          color,
-          f.clamp(0.0, 1.0),
-        )!;
-        final foreground = Color.lerp(
-          color,
-          const Color(0xFFFFFFFF),
-          (fill * 1.4).clamp(0.0, 1.0),
-        )!;
-        Widget button = Transform.scale(
-          scale: 1 + fill * .12,
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: background,
-              border: Border.all(
-                color: color.withValues(alpha: dark ? .4 : .22),
-                width: 1.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: (dark ? const Color(0xFF000000) : color).withValues(
-                    alpha: dark ? .4 : .18 + fill * .2,
-                  ),
-                  blurRadius: 18 + fill * 10,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: Center(
-              child: PhosphorIcon(
-                icon,
-                size: iconSize ?? size * .44,
-                color: foreground,
-              ),
-            ),
-          ),
-        );
-        if (badge != null) {
-          button = IndicatorBadge(
-            count: badge,
-            color: color,
-            showZero: true,
-            child: button,
-          );
-        }
-        return FocusRing(
-          visible: states.contains(WidgetState.focused),
-          borderRadius: theme.radii.full,
-          child: AnimatedOpacity(
-            duration: Motion.of(context).fast,
-            opacity: enabled ? 1 : .4,
-            child: button,
-          ),
-        );
-      },
+    final liquid = LiquidGlass.isActive(
+      context,
+      theme.glassTheme.liquidGlass,
     );
+    final f = fill.clamp(0.0, 1.0);
+    final foreground = Color.lerp(
+      color,
+      const Color(0xFFFFFFFF),
+      (f * 1.4).clamp(0.0, 1.0),
+    )!;
+    Widget button = Transform.scale(
+      scale: 1 + f * .12,
+      child: IconButton.glass(
+        icon: PhosphorIcon(icon, size: iconSize ?? size * .44),
+        semanticLabel: semanticLabel,
+        onPressed: onPressed,
+        style: ButtonTheme(
+          width: size,
+          height: size,
+          pressScale: .88,
+          foregroundColor: foreground,
+          hoverForegroundColor: foreground,
+          // The colour rises over the glass as the card goes its way.
+          backgroundColor: f == 0 ? null : color.withValues(alpha: f * .86),
+          hoverBackgroundColor: color.withValues(alpha: .14 + f * .86),
+          pressedBackgroundColor: color.withValues(alpha: .22 + f * .78),
+          // Liquid Glass casts its own shadow.
+          shadows: liquid
+              ? null
+              : [
+                  BoxShadow(
+                    color: (dark ? const Color(0xFF000000) : color).withValues(
+                      alpha: dark ? .4 : .18 + f * .2,
+                    ),
+                    blurRadius: 18 + f * 10,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+        ),
+      ),
+    );
+    if (badge != null) {
+      button = IndicatorBadge(
+        count: badge,
+        color: color,
+        showZero: true,
+        child: button,
+      );
+    }
+    return button;
   }
 }

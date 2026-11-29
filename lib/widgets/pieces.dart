@@ -333,7 +333,6 @@ Future<T?> showFlow<T>(
     builder: (context) => Dialog(
       title: Text(title),
       description: description == null ? null : Text(description),
-      showCloseButton: true,
       style: DialogTheme(constraints: BoxConstraints(maxWidth: maxWidth)),
       actions: actions?.call(context) ?? const [],
       child: builder(context),

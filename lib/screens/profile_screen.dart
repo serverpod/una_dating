@@ -235,7 +235,6 @@ class _Header extends StatelessWidget {
       context: context,
       builder: (context) => Dialog(
         title: const Text('Your card'),
-        showCloseButton: true,
         style: const DialogTheme(constraints: BoxConstraints(maxWidth: 380)),
         child: const _Preview(),
       ),

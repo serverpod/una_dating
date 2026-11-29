@@ -455,33 +455,11 @@ class _InfoButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Pressable(
-      onPressed: onPressed,
+    return IconButton.glass(
+      icon: const PhosphorIcon(PhosphorIconsBold.arrowUp, size: 18),
       semanticLabel: 'Open profile',
-      semanticContainer: true,
-      builder: (context, states) => FocusRing(
-        visible: states.contains(WidgetState.focused),
-        borderRadius: theme.radii.full,
-        child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: states.contains(WidgetState.hovered)
-                ? const Color(0x59FFFFFF)
-                : const Color(0x40FFFFFF),
-            border: Border.all(color: const Color(0x59FFFFFF)),
-          ),
-          child: const Center(
-            child: PhosphorIcon(
-              PhosphorIconsBold.arrowUp,
-              size: 18,
-              color: _white,
-            ),
-          ),
-        ),
-      ),
+      onPressed: onPressed,
+      style: const ButtonTheme(width: 36, height: 36),
     );
   }
 }

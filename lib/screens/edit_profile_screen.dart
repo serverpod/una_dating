@@ -343,27 +343,11 @@ class _PhotoSlot extends StatelessWidget {
               Positioned(
                 top: 6,
                 right: 6,
-                child: Pressable(
-                  onPressed: onRemove,
+                child: IconButton.glass(
+                  icon: const PhosphorIcon(PhosphorIconsBold.x, size: 14),
                   semanticLabel: 'Remove photo',
-                  pressScale: .85,
-                  builder: (context, states) => Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: states.contains(WidgetState.hovered)
-                          ? const Color(0xCC000000)
-                          : const Color(0x8C000000),
-                    ),
-                    child: const Center(
-                      child: PhosphorIcon(
-                        PhosphorIconsBold.x,
-                        size: 14,
-                        color: white,
-                      ),
-                    ),
-                  ),
+                  onPressed: onRemove,
+                  style: const ButtonTheme(width: 28, height: 28),
                 ),
               ),
           ],
