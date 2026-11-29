@@ -64,6 +64,7 @@ class _DatingShellState extends State<DatingShell> {
                     destination: destination,
                     thread: thread,
                     tab: tab,
+                    showProfile: constraints.maxWidth >= 1280,
                   )
                 : _PhoneShell(destination: destination);
           },
@@ -176,18 +177,21 @@ class _DesktopShell extends StatelessWidget {
     required this.destination,
     required this.thread,
     required this.tab,
+    required this.showProfile,
   });
 
   final Destination destination;
   final String? thread;
   final int tab;
 
+  /// Whether a conversation has the match's profile beside it.
+  final bool showProfile;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final session = context.dating;
     final match = thread == null ? null : session.matchWith(thread!);
-    final wide = MediaQuery.sizeOf(context).width >= 1280;
     final Widget main;
     if (match != null) {
       main = Row(
@@ -199,7 +203,7 @@ class _DesktopShell extends StatelessWidget {
               showHeader: true,
             ),
           ),
-          if (wide)
+          if (showProfile)
             Container(
               width: 380,
               decoration: BoxDecoration(
@@ -329,7 +333,7 @@ class _Panel extends StatelessWidget {
                         : ButtonVariant.ghost,
                     leading: const PhosphorIcon(PhosphorIconsFill.cards),
                     onPressed: () => context.goTo(Destination.discover),
-                    child: const ButtonLabel('Discover'),
+                    child: const Text('Discover'),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -343,7 +347,7 @@ class _Panel extends StatelessWidget {
                       child: const PhosphorIcon(PhosphorIconsFill.crown),
                     ),
                     onPressed: () => context.goTo(Destination.likes),
-                    child: ButtonLabel('Likes · ${session.likesYou.length}'),
+                    child: Text('Likes · ${session.likesYou.length}'),
                   ),
                 ),
               ],
@@ -583,10 +587,10 @@ class _GoldPromo extends StatelessWidget {
       pressScale: .98,
       builder: (context, states) => Container(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        decoration: BoxDecoration(
+        decoration: ShadowDecoration.box(
           gradient: goldGradient,
           borderRadius: theme.radii.xl,
-          boxShadow: [
+          shadows: [
             BoxShadow(
               color: const Color(0xFFD9822B).withValues(
                 alpha: states.contains(WidgetState.hovered) ? .4 : .22,
@@ -599,7 +603,7 @@ class _GoldPromo extends StatelessWidget {
         child: Row(
           children: [
             const PhosphorIcon(PhosphorIconsFill.crown, color: white, size: 26),
-            const SizedBox(width: 12),
+            const Gap.md(),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

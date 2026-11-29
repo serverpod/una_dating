@@ -102,7 +102,7 @@ class ProfileView extends StatelessWidget {
               ),
             ),
             if (profile.verified) ...[
-              const SizedBox(width: 8),
+              const Gap.sm(),
               const VerifiedSeal(size: 24),
             ],
           ],
@@ -217,7 +217,7 @@ class _Fact extends StatelessWidget {
       child: Row(
         children: [
           PhosphorIcon(icon, size: 18, color: color ?? muted),
-          const SizedBox(width: 8),
+          const Gap.sm(),
           Expanded(
             child: Text(
               label,

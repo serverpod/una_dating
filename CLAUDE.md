@@ -5,11 +5,10 @@
 that show the package in a real product. It deploys to
 <https://docs.serverpod.dev/una_dating/> on every push to `main`.
 
-`una`'s own `CLAUDE.md` is the reference for the package — theme
-architecture, motion, glass, overlays, Flutter gotchas, test habits — and
-Una Social, Una Cowork and Una Banking (`serverpod/una_social`,
-`una_cowork`, `una_banking`) are the sibling apps whose setup this one
-copies.
+Una Social, Una Cowork, Una Banking and Una Scaffolding are sibling apps
+set up the same way. `una`'s own `CLAUDE.md` is the reference for the
+package: theme architecture, motion, glass, overlays, Flutter gotchas, test
+habits.
 
 ## Depending on una
 
@@ -21,11 +20,15 @@ copies.
 
 ## The app
 
-- `main.dart` builds the themes once per (brightness, Liquid Glass) pair:
-  the default style on `ColorScheme.fromSeed(brandSeed, neutral:
-  brandNeutral)`, text in Bricolage Grotesque through a static
-  `GoogleFonts` tear-off. Light is the default theme mode. On the web it
-  disables the browser's own context menu.
+- `theme.dart`: `themeFor` builds the themes once per (brightness, Liquid
+  Glass) pair: the default style on `ColorScheme.fromSeed(brandSeed,
+  neutral: brandNeutral)`, text (`appTextTheme`) in Bricolage Grotesque
+  through a static `GoogleFonts` tear-off. `OnPhoto` puts the dark theme
+  under the controls that lie on a photograph.
+- `main.dart`: `App` and its providers (it re-exports `app_state.dart` and
+  `theme.dart`); it fetches the font before the first frame. Light is the
+  default theme mode. On the web it disables the browser's own context
+  menu.
 - `brand.dart`: the colours that are the brand's own rather than a role in
   the scheme — the gradient, and like (green), pass (rose), super like
   (blue), rewind and Gold (gold), boost (violet).
@@ -73,12 +76,10 @@ copies.
 
 - Copy theme text styles, never a bare `TextStyle(fontWeight:)` for a
   whole text.
-- **A `Button` lays its label out at its natural width.** A label in a
-  button that is given less room is a `ButtonLabel`.
 - **Read the bars' insets inside the `Scaffold`.** A page's `Scaffold` lays
-  its app bar over the body and tells the body in `MediaQuery`; read above
-  it, the padding is zero and the content starts under the bar. The pages
-  read it in a `Builder` in `body`.
+  its app bar over the body and reports it in the body's `MediaQuery`;
+  read above it, the padding is zero and the content starts under the bar.
+  A page that builds its own `Scaffold` reads it in a `Builder` in `body`.
 - Nothing is a dead end: a control with nowhere to go answers with a toast
   (`showDemoToast`). Nothing is ever charged: Gold is a switch.
 - **Photographs are `RevealImage`s**, and what comes next is precached
@@ -101,12 +102,16 @@ copies.
   like button and a match, a drag that passes and one that springs back,
   rewind, the arrow keys, a conversation that is read and answered, Gold,
   editing the profile and blocking.
+- `test/app_icons_test.dart` paints the logo mark; with
+  `UPDATE_APP_ICONS=1` it writes the web icons.
+- `test/support.dart`: the window sizes, `pumpApp` and `settle`.
 - `pumpAndSettle` never returns here (springs, typing, confetti); pump
   fixed frames with `settle`.
 
 ## Screenshots
 
 `docs/desktop.png` is headless Chrome at 1440 × 900 on a local build
-(`--virtual-time-budget=60000 --run-all-compositor-stages-before-draw`);
-headless Chrome will not lay out narrower than about 500, so
+(`--headless --screenshot --virtual-time-budget=60000
+--run-all-compositor-stages-before-draw`; `--headless=new` captures a blank
+page). Headless Chrome will not lay out narrower than about 500, so
 `docs/phone.jpg` is the phone layout at 500 × 1000, scaled down.

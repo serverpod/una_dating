@@ -158,7 +158,7 @@ class _MatchScreenState extends State<MatchScreen>
                         ],
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const Gap.md(),
                     Text(
                       widget.match.superLike
                           ? 'Your super like worked. You and ${profile.name} like each other.'
@@ -190,11 +190,11 @@ class _MatchScreenState extends State<MatchScreen>
                             child: Container(
                               width: 52,
                               height: 52,
-                              decoration: BoxDecoration(
+                              decoration: ShadowDecoration.box(
                                 shape: BoxShape.circle,
                                 gradient: brandGradient,
                                 border: Border.all(color: white, width: 3),
-                                boxShadow: const [
+                                shadows: const [
                                   BoxShadow(
                                     color: Color(0x66000000),
                                     blurRadius: 16,
@@ -308,9 +308,9 @@ class _Portrait extends StatelessWidget {
     child: SizedBox.square(
       dimension: size,
       child: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: ShadowDecoration.box(
           shape: BoxShape.circle,
-          boxShadow: [
+          shadows: [
             BoxShadow(
               color: Color(0x80000000),
               blurRadius: 24,

@@ -81,7 +81,7 @@ class _Title extends StatelessWidget {
                       ),
                     ),
                     if (profile.verified) ...[
-                      const SizedBox(width: 4),
+                      const Gap.xs(),
                       const VerifiedSeal(size: 16),
                     ],
                   ],
@@ -297,7 +297,7 @@ class _ChatViewState extends State<ChatView> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               PersonAvatar(match.profile, size: 28),
-                              const SizedBox(width: 8),
+                              const Gap.sm(),
                               const ChatBubble(
                                 direction: ChatBubbleDirection.incoming,
                                 child: TypingIndicator(),
@@ -338,7 +338,7 @@ class _ChatViewState extends State<ChatView> {
                           session.myPhotos.length],
                 ),
               ),
-              const SizedBox(width: 4),
+              const Gap.xs(),
               Expanded(
                 child: TextField(
                   controller: _text,
@@ -355,7 +355,7 @@ class _ChatViewState extends State<ChatView> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const Gap.sm(),
               _SendButton(
                 enabled: _text.text.trim().isNotEmpty,
                 onPressed: () => _send(),
@@ -492,7 +492,7 @@ class _MatchedHeader extends StatelessWidget {
       child: Column(
         children: [
           PersonAvatar(match.profile, size: 64, ring: true),
-          const SizedBox(height: 8),
+          const Gap.sm(),
           Text(
             'You matched with ${match.profile.name} $when',
             textAlign: TextAlign.center,
@@ -580,7 +580,7 @@ class _MessageRow extends StatelessWidget {
                     ? PersonAvatar(match.profile, size: 28)
                     : null,
               ),
-              const SizedBox(width: 8),
+              const Gap.sm(),
               Flexible(child: content),
             ],
           ),
@@ -596,7 +596,7 @@ class _MessageRow extends StatelessWidget {
                     size: 14,
                     color: scheme.tint,
                   ),
-                const SizedBox(width: 4),
+                const Gap.xs(),
                 Text(receipt!, style: theme.textTheme.caption),
               ],
             ),
@@ -635,7 +635,7 @@ class _EmptyThread extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 4),
+              const Gap.xs(),
               Text(
                 'Break the ice: you both like ${_shared(context, profile)}.',
                 textAlign: TextAlign.center,
@@ -649,7 +649,7 @@ class _EmptyThread extends StatelessWidget {
                     style: const ButtonTheme(width: double.infinity),
                     leading: const Text('💬'),
                     onPressed: () => onPick(line),
-                    child: ButtonLabel(line),
+                    child: Text(line),
                   ),
                 ),
             ],

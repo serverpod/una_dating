@@ -90,7 +90,7 @@ class SettingsScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 10),
                                 SegmentedControl<ShowMe>(
-                                  expand: true,
+                                  expands: true,
                                   value: session.showMe,
                                   onChanged: (v) =>
                                       set(() => session.showMe = v),
@@ -354,7 +354,7 @@ class _Appearance extends StatelessWidget {
             row(
               'Theme',
               SegmentedControl<ThemeMode>(
-                expand: true,
+                expands: true,
                 value: modeValue,
                 onChanged: (v) => mode.value = v,
                 segments: const [
@@ -367,7 +367,7 @@ class _Appearance extends StatelessWidget {
             row(
               'Liquid Glass',
               SegmentedControl<LiquidGlassMode>(
-                expand: true,
+                expands: true,
                 value: glassValue,
                 onChanged: (v) => glass.value = v,
                 segments: const [

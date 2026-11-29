@@ -51,15 +51,6 @@ extension DatingNavigation on BuildContext {
     destinationProvider.of(this).value = destination;
   }
 
-  /// Closes every page over the shell, then shows [destination].
-  void leaveTo(Destination destination) {
-    final signal = destinationProvider.of(this);
-    final thread = openThreadProvider.of(this);
-    Navigator.of(this).popUntil((route) => route.isFirst);
-    thread.value = null;
-    signal.value = destination;
-  }
-
   /// Pushes a page over the shell's bars.
   Future<T?> pushPage<T>(WidgetBuilder builder) =>
       Navigator.of(this).push(UnaPageRoute<T>(builder: builder));

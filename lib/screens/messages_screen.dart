@@ -330,11 +330,11 @@ class _ThreadRow extends StatelessWidget {
             ),
           ),
           if (profile.verified) ...[
-            const SizedBox(width: 4),
+            const Gap.xs(),
             const VerifiedSeal(size: 15),
           ],
           if (yourTurn && !match.unread) ...[
-            const SizedBox(width: 8),
+            const Gap.sm(),
             Badge(
               variant: BadgeVariant.secondary,
               child: const Text('Your turn'),

@@ -107,7 +107,7 @@ class _LikesScreenState extends State<LikesScreen> {
                         size: 56,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const Gap.md(),
                     Text(
                       _tab == _LikesTab.likes
                           ? 'No new likes right now. A boost brings more.'
@@ -236,7 +236,7 @@ class _LikeTile extends StatelessWidget {
                         size: 12,
                         color: white,
                       ),
-                      const SizedBox(width: 4),
+                      const Gap.xs(),
                       Text(
                         'Top pick',
                         style: theme.textTheme.caption.copyWith(
@@ -285,7 +285,7 @@ class _LikeTile extends StatelessWidget {
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const Gap.sm(),
                         Row(
                           children: [
                             Expanded(
@@ -296,7 +296,7 @@ class _LikeTile extends StatelessWidget {
                                 onPass,
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            const Gap.sm(),
                             Expanded(
                               child: _MiniAction(
                                 PhosphorIconsFill.heart,
@@ -445,7 +445,7 @@ class _PlansState extends State<_Plans> {
         Row(
           children: [
             for (var i = 0; i < _plans.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
+              if (i > 0) const Gap.sm(),
               Expanded(
                 child: _PlanCard(
                   plan: _plans[i],
@@ -458,7 +458,7 @@ class _PlansState extends State<_Plans> {
         ),
         const SizedBox(height: 16),
         SegmentedControl<_Term>(
-          expand: true,
+          expands: true,
           value: _term,
           onChanged: (t) => setState(() => _term = t),
           segments: const [
@@ -490,14 +490,14 @@ class _PlansState extends State<_Plans> {
               ],
             ),
           ),
-        const SizedBox(height: 8),
+        const Gap.sm(),
         Text(
           '€${weekly.toStringAsFixed(2)} a week · €${total.toStringAsFixed(2)} in total'
           '${_term == _Term.week ? '' : ' · save ${((1 - _discount) * 100).round()} %'}',
           textAlign: TextAlign.center,
           style: theme.textTheme.small.copyWith(color: scheme.mutedForeground),
         ),
-        const SizedBox(height: 12),
+        const Gap.md(),
         GradientButton(
           label: 'Get Una ${plan.name}',
           gradient: plan.gradient,
@@ -515,7 +515,7 @@ class _PlansState extends State<_Plans> {
             );
           },
         ),
-        const SizedBox(height: 8),
+        const Gap.sm(),
         Text(
           'Una Dating is a demo app. No payment is taken.',
           textAlign: TextAlign.center,

@@ -192,10 +192,10 @@ class GradientButton extends StatelessWidget {
                 minWidth: expand ? double.infinity : 0,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 22),
-              decoration: BoxDecoration(
+              decoration: ShadowDecoration.box(
                 gradient: gradient,
                 borderRadius: theme.radii.full,
-                boxShadow: [
+                shadows: [
                   BoxShadow(
                     color: (gradient.colors[1]).withValues(
                       alpha: hovered ? .45 : .32,
@@ -213,7 +213,7 @@ class GradientButton extends StatelessWidget {
                   children: [
                     if (leading != null) ...[
                       leading!,
-                      const SizedBox(width: 8),
+                      const Gap.sm(),
                     ],
                     Flexible(
                       child: Text(
@@ -336,25 +336,6 @@ Future<T?> showFlow<T>(
       style: DialogTheme(constraints: BoxConstraints(maxWidth: maxWidth)),
       actions: actions?.call(context) ?? const [],
       child: builder(context),
-    ),
-  );
-}
-
-/// A button's label that shrinks with an ellipsis when the button is given
-/// less room than the label needs (a button in an `Expanded`): `Button`
-/// lays its label out at its natural width.
-class ButtonLabel extends StatelessWidget {
-  const ButtonLabel(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Flexible(
-    child: Text(
-      text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      softWrap: false,
     ),
   );
 }

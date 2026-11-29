@@ -21,7 +21,7 @@ class EditProfileScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Edit profile'),
         actions: [
-          Button.ghost(
+          Button(
             onPressed: () {
               Navigator.of(context).pop();
               showDatingToast(
@@ -70,19 +70,19 @@ class EditProfileScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const Gap.sm(),
                       ProgressBar(
                         value: strength,
                         color: theme.colorScheme.tint,
                       ),
                       SizedBox(height: gap),
                       const SectionHeading('Photos'),
-                      const SizedBox(height: 4),
+                      const Gap.xs(),
                       Text(
                         'Hold a photo and drag it to change the order. The first one is your main photo.',
                         style: theme.textTheme.muted,
                       ),
-                      const SizedBox(height: 12),
+                      const Gap.md(),
                       const PhotoGridEditor(),
                       SizedBox(height: gap),
                       const SectionHeading('About me'),
@@ -171,9 +171,9 @@ class _LookingForState extends State<_LookingFor> {
           'Looking for',
           style: theme.textTheme.small.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: 8),
+        const Gap.sm(),
         SegmentedControl<String>(
-          expand: true,
+          expands: true,
           value: _value,
           onChanged: (v) => setState(() => _value = v),
           segments: const [
@@ -302,9 +302,9 @@ class _PhotoSlot extends StatelessWidget {
     final theme = Theme.of(context);
     const white = Color(0xFFFFFFFF);
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShadowDecoration.box(
         borderRadius: theme.radii.xl,
-        boxShadow: [
+        shadows: [
           BoxShadow(
             color: const Color(0x33000000),
             blurRadius: lifted ? 28 : 8,
@@ -443,7 +443,7 @@ class _Prompts extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(prompts[i].question, style: theme.textTheme.caption),
-                      const SizedBox(height: 4),
+                      const Gap.xs(),
                       Text(
                         prompts[i].answer,
                         style: theme.textTheme.p.copyWith(

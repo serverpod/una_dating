@@ -252,10 +252,10 @@ class _PlanCard extends StatelessWidget {
     const white = Color(0xFFFFFFFF);
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
+      decoration: ShadowDecoration.box(
         gradient: goldGradient,
         borderRadius: theme.radii.xl2,
-        boxShadow: const [
+        shadows: const [
           BoxShadow(
             color: Color(0x33D9822B),
             blurRadius: 24,
@@ -290,7 +290,7 @@ class _PlanCard extends StatelessWidget {
             ),
           ),
           if (!gold) ...[
-            const SizedBox(width: 12),
+            const Gap.md(),
             Pressable(
               onPressed: () => showUpgrade(context),
               semanticLabel: 'Get Una Gold',
@@ -414,7 +414,7 @@ class _Strength extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ProgressBar(value: strength, color: theme.colorScheme.tint),
-          if (tips.isNotEmpty) const SizedBox(height: 8),
+          if (tips.isNotEmpty) const Gap.sm(),
           for (final tip in tips)
             Button.ghost(
               leading: PhosphorIcon(
@@ -427,7 +427,7 @@ class _Strength extends StatelessWidget {
               onPressed: () => context.pushPage<void>(
                 (context) => const EditProfileScreen(),
               ),
-              child: ButtonLabel(tip),
+              child: Text(tip),
             ),
         ],
       ),

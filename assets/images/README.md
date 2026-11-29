@@ -6,8 +6,8 @@ needed. They are credited below all the same.
 
 **Every person in Una Dating is fictional.** The names, ages, jobs, bios and
 answers are invented; the photographs only illustrate them. Each profile's
-first photograph is its portrait, and the `avatar_*.jpg` files are square
-crops of it; the others are scenes from the life the profile describes.
+first photograph is its portrait, and the 13 `avatar_<id>.jpg` files (one
+per profile and `avatar_me.jpg`) are square crops of it; the others are scenes from the life the profile describes.
 Photographs are resized to 1200 px on the long side (avatars to 256 px) at
 85 % JPEG quality.
 
@@ -23,10 +23,10 @@ Photographs are resized to 1200 px on the long side (avatars to 256 px) at
 | `elena_1.jpg` | [Ionela Mat](https://unsplash.com/@ionelaaaaa) | <https://unsplash.com/photos/woman-poses-by-a-tree-smiling-wearing-a-trench-coat-gU7RfBby7Vs> |
 | `elena_2.jpg` | [Ionela Mat](https://unsplash.com/@ionelaaaaa) | <https://unsplash.com/photos/a-woman-poses-outdoors-in-a-trench-coat-y8AU5o2Y4OU> |
 | `elena_3.jpg` | [BENCE BOROS](https://unsplash.com/@benceboros) | <https://unsplash.com/photos/TMkrYpWW7kc> |
+| `elena_4.jpg` | [Courtney Cook](https://unsplash.com/@courtneymcook) | <https://unsplash.com/photos/person-holding-white-clay-pot-nXYmYO_-JUk> |
 | `amara_1.jpg` | [K Studios](https://unsplash.com/@kstudios) | <https://unsplash.com/photos/a-smiling-woman-with-braided-hair-and-traditional-attire-pvwaNk2E-6E> |
 | `amara_2.jpg` | [eldhose kuriyan](https://unsplash.com/@eldhosekuriyan) | <https://unsplash.com/photos/a-crowd-of-people-with-their-hands-up-in-the-air-a28UkKkNMLU> |
 | `amara_3.jpg` | [Victoria Shes](https://unsplash.com/@victoriakosmo) | <https://unsplash.com/photos/person-grates-cheese-on-top-of-pasta-533SUl11NDE> |
-| `elena_4.jpg` | [Courtney Cook](https://unsplash.com/@courtneymcook) | <https://unsplash.com/photos/person-holding-white-clay-pot-nXYmYO_-JUk> |
 | `lucia_1.jpg` | [Alexander Aguero](https://unsplash.com/@alexcrphoto) | <https://unsplash.com/photos/woman-with-freckles-resting-her-chin-on-her-arms-EnppVuXbcCE> |
 | `lucia_2.jpg` | [Shunya Koide](https://unsplash.com/@shunyakoide) | <https://unsplash.com/photos/sailboat-on-sea-during-sunset-Us28A8wygtU> |
 | `lucia_3.jpg` | [Tobias Reich](https://unsplash.com/@electerious) | <https://unsplash.com/photos/a-cobblestone-road-with-a-yellow-building-and-a-clock-tower-in-the-background-jycCp4KQ73M> |

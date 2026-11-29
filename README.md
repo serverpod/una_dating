@@ -66,7 +66,7 @@ Every person in the app is fictional. The photographs are from
 
 ## Running it
 
-```sh
+```bash
 flutter pub get
 flutter run -d chrome
 ```
@@ -81,9 +81,8 @@ dependency_overrides:
     path: ../una
 ```
 
-`flutter test` builds every screen at a phone's, a tablet's and a desktop's
-size, light and dark, and runs the swipes, the match, a conversation, Gold
-and editing the profile.
+`flutter analyze`, `flutter test` and
+`dart format --output=none --set-exit-if-changed lib test` are what CI runs.
 
 ## Licence
 

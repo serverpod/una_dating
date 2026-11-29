@@ -58,9 +58,9 @@ class ProfileCard extends StatelessWidget {
     final index = photoIndex.clamp(0, photos.length - 1);
     final covered = overlayPadding != EdgeInsets.zero;
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShadowDecoration.box(
         borderRadius: borderRadius,
-        boxShadow: const [
+        shadows: const [
           BoxShadow(
             color: Color(0x2E1A0612),
             blurRadius: 30,
@@ -215,15 +215,15 @@ class _Segments extends StatelessWidget {
     return Row(
       children: [
         for (var i = 0; i < count; i++) ...[
-          if (i > 0) const SizedBox(width: 4),
+          if (i > 0) const Gap.xs(),
           Expanded(
             child: AnimatedContainer(
               duration: Motion.of(context).fast,
               height: 4,
-              decoration: BoxDecoration(
+              decoration: ShadowDecoration.box(
                 color: i == index ? _white : const Color(0x59FFFFFF),
                 borderRadius: BorderRadius.circular(2),
-                boxShadow: const [
+                shadows: const [
                   BoxShadow(color: Color(0x26000000), blurRadius: 4),
                 ],
               ),
@@ -312,18 +312,18 @@ class _Details extends StatelessWidget {
                 children: [
                   Flexible(child: name),
                   if (profile.verified) ...[
-                    const SizedBox(width: 8),
+                    const Gap.sm(),
                     const VerifiedSeal(size: 24, onImage: true),
                   ],
                 ],
               ),
-              const SizedBox(height: 8),
+              const Gap.sm(),
               page,
             ],
           ),
         ),
         if (onInfo != null) ...[
-          const SizedBox(width: 12),
+          const Gap.md(),
           _InfoButton(onPressed: onInfo!),
         ],
       ],
@@ -347,7 +347,7 @@ class _Facts extends StatelessWidget {
       child: Row(
         children: [
           PhosphorIcon(icon, size: 18, color: const Color(0xE6FFFFFF)),
-          const SizedBox(width: 8),
+          const Gap.sm(),
           Expanded(
             child: Text(
               label,

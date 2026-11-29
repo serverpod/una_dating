@@ -250,9 +250,9 @@ class _BoostGlow extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: Motion.of(context).slow,
-      decoration: BoxDecoration(
+      decoration: ShadowDecoration.box(
         borderRadius: BorderRadius.circular(26),
-        boxShadow: [
+        shadows: [
           BoxShadow(
             color: boostColor.withValues(alpha: active ? .45 : 0),
             blurRadius: 40,
@@ -310,7 +310,7 @@ class _OutOfPeople extends StatelessWidget {
               leading: const PhosphorIcon(PhosphorIconsBold.slidersHorizontal),
               onPressed: () => openSettings(context),
             ),
-            const SizedBox(height: 8),
+            const Gap.sm(),
             Button.ghost(
               onPressed: onStartOver,
               child: const Text('Start over'),
