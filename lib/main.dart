@@ -6,12 +6,13 @@ import 'package:flutter_solidart/flutter_solidart.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:una/una.dart';
 import 'package:una_dating/app_state.dart';
-import 'package:una_dating/brand.dart';
 import 'package:una_dating/navigation.dart';
 import 'package:una_dating/session.dart';
 import 'package:una_dating/shell.dart';
+import 'package:una_dating/theme.dart';
 
 export 'package:una_dating/app_state.dart';
+export 'package:una_dating/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,12 +40,6 @@ const _weights = [
   FontWeight.w800,
 ];
 
-/// Every text role in Bricolage Grotesque: a grotesque with a wink in it —
-/// friendly at a name on a card, still plain enough for a long chat. One
-/// object for the whole run; the method is a static tear-off, so the theme
-/// compares equal however often it is built.
-final appTextTheme = TextTheme.fromGoogleFont(GoogleFonts.bricolageGrotesque);
-
 /// Fetches the faces and completes once they are registered, or when
 /// fetching fails or is disabled (offline, tests): the text then renders in
 /// the fallback face.
@@ -61,27 +56,6 @@ Future<void> loadAppFont({
     // Keep the fallback.
   }
 }
-
-final _lightScheme = ColorScheme.fromSeed(brandSeed, neutral: brandNeutral);
-final _darkScheme = ColorScheme.fromSeed(
-  brandSeed,
-  neutral: brandNeutral,
-  brightness: Brightness.dark,
-);
-
-/// The package's default look (Fluid: soft glass, large radii, lively
-/// motion) on the brand colours, built once per setting: an unequal theme
-/// per build would be a theme change on every rebuild.
-ThemeData themeFor(Brightness brightness, LiquidGlassMode mode) =>
-    _themes[(brightness, mode)] ??= ThemeData(
-      colorScheme: brightness == Brightness.dark ? _darkScheme : _lightScheme,
-      textTheme: appTextTheme,
-      liquidGlass: mode == LiquidGlassMode.auto
-          ? null
-          : LiquidGlassTheme(mode: mode),
-    );
-
-final _themes = <(Brightness, LiquidGlassMode), ThemeData>{};
 
 /// Every app-level provider: the settings, the shell's state and the
 /// session. They sit above [UnaApp], so every route can read them.

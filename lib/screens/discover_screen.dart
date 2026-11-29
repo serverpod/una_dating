@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:una/una.dart';
+import 'package:una_dating/theme.dart';
 import 'package:una_dating/brand.dart';
 import 'package:una_dating/data.dart';
 import 'package:una_dating/screens/chat_screen.dart';
@@ -166,7 +167,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             start: 0,
             end: 0,
             bottom: actionsBottom,
-            child: actions,
+            // On the photograph, while there is a card to be on.
+            child: OnPhoto(onPhoto: deck.isNotEmpty, child: actions),
           ),
         ],
       );

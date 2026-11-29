@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:una/una.dart';
+import 'package:una_dating/theme.dart';
 import 'package:una_dating/data.dart';
 import 'package:una_dating/session.dart';
 import 'package:una_dating/widgets/pieces.dart';
@@ -343,11 +344,13 @@ class _PhotoSlot extends StatelessWidget {
               Positioned(
                 top: 6,
                 right: 6,
-                child: IconButton.glass(
-                  icon: const PhosphorIcon(PhosphorIconsBold.x, size: 14),
-                  semanticLabel: 'Remove photo',
-                  onPressed: onRemove,
-                  style: const ButtonTheme(width: 28, height: 28),
+                child: OnPhoto(
+                  child: IconButton.glass(
+                    icon: const PhosphorIcon(PhosphorIconsBold.x, size: 14),
+                    semanticLabel: 'Remove photo',
+                    onPressed: onRemove,
+                    style: const ButtonTheme(width: 28, height: 28),
+                  ),
                 ),
               ),
           ],

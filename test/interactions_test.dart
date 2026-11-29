@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:una/una.dart' show BottomNavigationBar, Theme;
 import 'package:una_dating/data.dart';
 import 'package:una_dating/navigation.dart';
 import 'package:una_dating/screens/chat_screen.dart';
@@ -128,6 +129,43 @@ void main() {
       final name = tester.getRect(find.textContaining('Sofia').last);
       expect(name.top, greaterThan(insets.top));
       expect(name.bottom, lessThan(like.top));
+    });
+
+    testWidgets('on a phone what lies on the photograph is dark glass, in '
+        'light mode too, and the bar is light again on another page', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: phoneSize);
+      Brightness brightnessOf(Finder finder) =>
+          Theme.of(tester.element(finder.first)).brightness;
+      final bar = find.byType(BottomNavigationBar);
+      expect(brightnessOf(bar), Brightness.dark);
+      expect(brightnessOf(find.bySemanticsLabel('Like')), Brightness.dark);
+      expect(
+        brightnessOf(find.bySemanticsLabel('Open profile')),
+        Brightness.dark,
+      );
+      final element = tester.element(bar);
+
+      await goTo(tester, Destination.likes);
+      expect(brightnessOf(bar), Brightness.light);
+      // The same bar, so its lens slides rather than starting over.
+      expect(identical(tester.element(bar), element), isTrue);
+
+      await goTo(tester, Destination.discover);
+      expect(brightnessOf(bar), Brightness.dark);
+    });
+
+    testWidgets('a button sends the card off at half a fling\'s pace', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: phoneSize);
+      await tester.tap(find.bySemanticsLabel('Pass'));
+      // Still on its way out after the time a flung card took to go.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.textContaining('Sofia'), findsWidgets);
+      await settle(tester, frames: 20);
     });
 
     testWidgets('on a tablet the card is framed', (tester) async {

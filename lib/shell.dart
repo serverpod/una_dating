@@ -12,6 +12,7 @@ import 'package:una_dating/screens/messages_screen.dart';
 import 'package:una_dating/screens/profile_screen.dart';
 import 'package:una_dating/screens/settings_screen.dart';
 import 'package:una_dating/session.dart';
+import 'package:una_dating/theme.dart';
 import 'package:una_dating/widgets/logo.dart';
 import 'package:una_dating/widgets/pieces.dart';
 import 'package:una_dating/widgets/profile_view.dart';
@@ -109,6 +110,15 @@ class _PhoneShell extends StatelessWidget {
       selectedIndex: destination.index,
       onDestinationSelected: (i) => context.goTo(Destination.values[i]),
       destinations: _destinations(session),
+      // On a phone Discover's card runs under the bar: the bar is dark
+      // glass over it, and the app's own glass on every other page.
+      bottomBarBuilder: (context, bar) => OnPhoto(
+        onPhoto:
+            destination == Destination.discover &&
+            session.deck.isNotEmpty &&
+            Theme.of(context).formFactor == FormFactor.mobile,
+        child: bar,
+      ),
       mobileAppBar: _PhoneAppBar(destination: destination),
       body: DestinationStack(
         index: destination.index,

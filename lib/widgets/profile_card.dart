@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:una/una.dart';
+import 'package:una_dating/theme.dart';
 import 'package:una_dating/data.dart';
 import 'package:una_dating/widgets/pieces.dart';
 
@@ -455,11 +456,13 @@ class _InfoButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton.glass(
-      icon: const PhosphorIcon(PhosphorIconsBold.arrowUp, size: 18),
-      semanticLabel: 'Open profile',
-      onPressed: onPressed,
-      style: const ButtonTheme(width: 36, height: 36),
+    return OnPhoto(
+      child: IconButton.glass(
+        icon: const PhosphorIcon(PhosphorIconsBold.arrowUp, size: 18),
+        semanticLabel: 'Open profile',
+        onPressed: onPressed,
+        style: const ButtonTheme(width: 36, height: 36),
+      ),
     );
   }
 }

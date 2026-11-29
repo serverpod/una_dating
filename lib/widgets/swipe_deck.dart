@@ -263,17 +263,28 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
   void _swipeTop(Swipe swipe) {
     if (_top == null || _dragging) return;
     // A card sent by a button sets off with a little lift, as a hand would
-    // throw it.
+    // throw it — at half a fling's pace, so the eye can follow where it
+    // went: thrown as fast as a flick, it was simply gone.
     _y.jumpTo(_y.value);
     _tilt = 1;
-    _flyOut(swipe, switch (swipe) {
-      Swipe.like => const Offset(1400, -150),
-      Swipe.pass => const Offset(-1400, -150),
-      Swipe.superLike => const Offset(0, -1800),
-    });
+    _flyOut(
+      swipe,
+      switch (swipe) {
+        Swipe.like => const Offset(700, -75),
+        Swipe.pass => const Offset(-700, -75),
+        Swipe.superLike => const Offset(0, -900),
+      },
+      duration: const Duration(milliseconds: 840),
+    );
   }
 
-  void _flyOut(Swipe swipe, Offset velocity) {
+  /// Sends the top card off with [velocity] on a spring of [duration]: a
+  /// hand's fling keeps its own speed; a button's goes at half of one.
+  void _flyOut(
+    Swipe swipe,
+    Offset velocity, {
+    Duration duration = const Duration(milliseconds: 420),
+  }) {
     final profile = _top;
     if (profile == null) return;
     final x = SpringController(vsync: this, value: _x.value, tolerance: 1);
@@ -306,7 +317,7 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
     final motion = Motion.of(context);
     final spring = motion.reduced
         ? MotionSpring.instant
-        : const MotionSpring(duration: Duration(milliseconds: 420));
+        : MotionSpring(duration: duration);
     x.animation.addListener(_redraw);
     Future.wait([
       x.animateTo(target.dx, spring: spring, velocity: velocity.dx).orCancel,
