@@ -222,7 +222,7 @@ class SettingsScreen extends StatelessWidget {
                       SizedBox(height: gap),
                       Center(
                         child: Text(
-                          'Una Dating 1.0 · A demo of the una Flutter package',
+                          'Una Dating 1.0 · A demo of the Una kit Flutter package',
                           style: text.caption,
                         ),
                       ),
