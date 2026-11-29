@@ -2,10 +2,10 @@
 
 A fictional dating app — a deck of profiles to swipe, matches with a moment
 to remember, conversations, who likes you and your own profile — built
-entirely from the widgets of [una](https://github.com/vlidholt/una), a
+entirely from the widgets of [una](https://github.com/serverpod/una), a
 Flutter UI package.
 
-**Try it:** <https://vlidholt.github.io/una_dating/>
+**Try it:** <https://docs.serverpod.dev/una_dating/>
 
 <p>
   <img src="docs/desktop.png" alt="Una Dating on a desktop: your matches down the side, Sofia's card in the middle with the pass, super like and like buttons under it, and her whole profile beside it" width="72%">

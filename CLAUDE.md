@@ -1,13 +1,13 @@
 # Working notes for `una_dating`
 
 **Una Dating** is a fictional dating app built entirely from
-[`una`](https://github.com/vlidholt/una) widgets: one of the example apps
+[`una`](https://github.com/serverpod/una) widgets: one of the example apps
 that show the package in a real product. It deploys to
-<https://vlidholt.github.io/una_dating/> on every push to `main`.
+<https://docs.serverpod.dev/una_dating/> on every push to `main`.
 
 `una`'s own `CLAUDE.md` is the reference for the package — theme
 architecture, motion, glass, overlays, Flutter gotchas, test habits — and
-Una Social, Una Cowork and Una Banking (`vlidholt/una_social`,
+Una Social, Una Cowork and Una Banking (`serverpod/una_social`,
 `una_cowork`, `una_banking`) are the sibling apps whose setup this one
 copies.
 
