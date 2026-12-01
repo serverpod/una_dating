@@ -114,7 +114,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       context,
       'Boost is on ⚡',
       description: 'You are a top profile nearby for the next 30 minutes.',
-      variant: ToastVariant.success,
+      variant: UnaToastVariant.success,
     );
   }
 
@@ -123,7 +123,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final session = context.dating;
     final insets = MediaQuery.paddingOf(context);
     final gap = theme.layoutTheme.gap(GapSize.md);
@@ -274,7 +274,7 @@ class _OutOfPeople extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     return Center(
       child: SingleChildScrollView(
         child: Column(
@@ -311,7 +311,7 @@ class _OutOfPeople extends StatelessWidget {
               onPressed: () => openSettings(context),
             ),
             const Gap.sm(),
-            Button.ghost(
+            UnaButton.ghost(
               onPressed: onStartOver,
               child: const Text('Start over'),
             ),
@@ -353,7 +353,7 @@ class _RadarState extends State<_Radar> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final tint = Theme.of(context).colorScheme.tint;
+    final tint = UnaTheme.of(context).colorScheme.tint;
     return Stack(
       alignment: Alignment.center,
       children: [

@@ -20,7 +20,7 @@ class DatingLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final scheme = theme.colorScheme;
     final tile = theme.formFactor == FormFactor.mobile ? 30.0 : 32.0;
     final style = theme.textTheme.large.copyWith(

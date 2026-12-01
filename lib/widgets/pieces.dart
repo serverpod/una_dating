@@ -6,10 +6,10 @@ import 'package:una_dating/brand.dart';
 import 'package:una_dating/data.dart';
 
 /// Starts loading the photographs [assets] into the image cache, so a
-/// [RevealImage] of one is simply there when it is built.
+/// [UnaRevealImage] of one is simply there when it is built.
 void precachePhotos(BuildContext context, Iterable<String> assets) {
   for (final asset in assets) {
-    unawaited(RevealImage.precache(context, AssetImage(asset)));
+    unawaited(UnaRevealImage.precache(context, AssetImage(asset)));
   }
 }
 
@@ -62,8 +62,8 @@ class PhotoAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    Widget avatar = Avatar(
+    final scheme = UnaTheme.of(context).colorScheme;
+    Widget avatar = UnaAvatar(
       asset,
       size: Size.square(ring ? size - 6 : size),
       fallback: Text(initials),
@@ -172,7 +172,7 @@ class GradientButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     const white = Color(0xFFFFFFFF);
     return Pressable(
       onPressed: onPressed,
@@ -247,7 +247,7 @@ class SectionHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     return Row(
       children: [
         Expanded(
@@ -270,21 +270,21 @@ void showDatingToast(
   BuildContext context,
   String title, {
   String? description,
-  ToastVariant variant = ToastVariant.neutral,
+  UnaToastVariant variant = UnaToastVariant.neutral,
   String? actionLabel,
   VoidCallback? onAction,
 }) {
-  final toaster = Toaster.of(context);
+  final toaster = UnaToaster.of(context);
   late final Object id;
   id = toaster.show(
-    Toast(
+    UnaToast(
       variant: variant,
       title: Text(title),
       description: description == null ? null : Text(description),
       action: actionLabel == null
           ? null
-          : Button.outline(
-              size: ButtonSize.sm,
+          : UnaButton.outline(
+              size: UnaButtonSize.sm,
               onPressed: () {
                 toaster.dismiss(id);
                 onAction?.call();
@@ -315,25 +315,25 @@ Future<T?> showFlow<T>(
   double maxWidth = 480,
   List<Widget> Function(BuildContext context)? actions,
 }) {
-  final theme = Theme.of(context);
+  final theme = UnaTheme.of(context);
   if (theme.formFactor == FormFactor.mobile) {
-    return showSheet<T>(
+    return showUnaSheet<T>(
       context: context,
-      builder: (context) => Sheet(
+      builder: (context) => UnaSheet(
         title: Text(title),
         description: description == null ? null : Text(description),
-        detents: const [SheetDetent.content],
+        detents: const [UnaSheetDetent.content],
         actions: actions?.call(context) ?? const [],
         child: builder(context),
       ),
     );
   }
-  return showDialog<T>(
+  return showUnaDialog<T>(
     context: context,
-    builder: (context) => Dialog(
+    builder: (context) => UnaDialog(
       title: Text(title),
       description: description == null ? null : Text(description),
-      style: DialogTheme(constraints: BoxConstraints(maxWidth: maxWidth)),
+      style: UnaDialogTheme(constraints: BoxConstraints(maxWidth: maxWidth)),
       actions: actions?.call(context) ?? const [],
       child: builder(context),
     ),

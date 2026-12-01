@@ -76,7 +76,7 @@ class ProfileCard extends StatelessWidget {
             const ColoredBox(color: Color(0xFF2A1A22)),
             // The deck precaches what comes next, so this is there at once;
             // otherwise the card's own colour shows until it is revealed.
-            RevealImage.asset(
+            UnaRevealImage.asset(
               photos[index],
               fit: BoxFit.cover,
               alignment: const Alignment(0, -.4),
@@ -244,7 +244,7 @@ class _Details extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final text = theme.textTheme;
     final name = Text.rich(
       TextSpan(
@@ -338,7 +338,7 @@ class _Facts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.p.copyWith(
+    final style = UnaTheme.of(context).textTheme.p.copyWith(
       color: const Color(0xF2FFFFFF),
       height: 1.3,
     );
@@ -390,7 +390,7 @@ class _PromptLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final text = UnaTheme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -424,7 +424,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final text = UnaTheme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -457,11 +457,11 @@ class _InfoButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return OnPhoto(
-      child: IconButton.glass(
+      child: UnaIconButton.glass(
         icon: const PhosphorIcon(PhosphorIconsBold.arrowUp, size: 18),
         semanticLabel: 'Open profile',
         onPressed: onPressed,
-        style: const ButtonTheme(width: 36, height: 36),
+        style: const UnaButtonTheme(width: 36, height: 36),
       ),
     );
   }

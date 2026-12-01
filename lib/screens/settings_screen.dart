@@ -16,13 +16,13 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final session = context.dating;
     final gap = theme.layoutTheme.gap(GapSize.lg);
     final text = theme.textTheme;
     void set(VoidCallback change) => context.datingNow.update(change);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+    return UnaScaffold(
+      appBar: UnaAppBar(title: const Text('Settings')),
       body: Builder(
         builder: (context) {
           final insets = MediaQuery.paddingOf(context);
@@ -40,10 +40,10 @@ class SettingsScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ListSection(
+                      UnaListSection(
                         header: const Text('Discovery'),
                         children: [
-                          ListTile(
+                          UnaListTile(
                             leading: const PhosphorIcon(
                               PhosphorIconsRegular.mapPin,
                             ),
@@ -58,7 +58,7 @@ class SettingsScreen extends StatelessWidget {
                           _SliderTile(
                             title: 'Maximum distance',
                             value: '${session.maxDistance.round()} km',
-                            child: Slider(
+                            child: UnaSlider(
                               value: session.maxDistance,
                               min: 2,
                               max: 160,
@@ -70,7 +70,7 @@ class SettingsScreen extends StatelessWidget {
                             title: 'Age range',
                             value:
                                 '${session.ageRange.first.round()}–${session.ageRange.last.round()}',
-                            child: RangeSlider(
+                            child: UnaRangeSlider(
                               values: session.ageRange,
                               min: 18,
                               max: 70,
@@ -89,21 +89,21 @@ class SettingsScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 10),
-                                SegmentedControl<ShowMe>(
+                                UnaSegmentedControl<ShowMe>(
                                   expands: true,
                                   value: session.showMe,
                                   onChanged: (v) =>
                                       set(() => session.showMe = v),
                                   segments: const [
-                                    Segment(
+                                    UnaSegment(
                                       value: ShowMe.women,
                                       label: Text('Women'),
                                     ),
-                                    Segment(
+                                    UnaSegment(
                                       value: ShowMe.men,
                                       label: Text('Men'),
                                     ),
-                                    Segment(
+                                    UnaSegment(
                                       value: ShowMe.everyone,
                                       label: Text('Everyone'),
                                     ),
@@ -112,7 +112,7 @@ class SettingsScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          SwitchListTile(
+                          UnaSwitchListTile(
                             title: const Text('Global'),
                             subtitle: const Text(
                               'Meet people near and far when you run out nearby',
@@ -123,15 +123,15 @@ class SettingsScreen extends StatelessWidget {
                         ],
                       ),
                       SizedBox(height: gap),
-                      ListSection(
+                      UnaListSection(
                         header: const Text('Privacy'),
                         children: [
-                          SwitchListTile(
+                          UnaSwitchListTile(
                             title: const Text('Show my age'),
                             value: session.showAge,
                             onChanged: (v) => set(() => session.showAge = v),
                           ),
-                          SwitchListTile(
+                          UnaSwitchListTile(
                             title: const Text('Incognito'),
                             subtitle: const Text(
                               'Only people you like can see you',
@@ -142,11 +142,11 @@ class SettingsScreen extends StatelessWidget {
                         ],
                       ),
                       SizedBox(height: gap),
-                      ListSection(
+                      UnaListSection(
                         header: const Text('Notifications'),
                         children: [
                           for (final entry in session.notifications.entries)
-                            SwitchListTile(
+                            UnaSwitchListTile(
                               title: Text(entry.key),
                               value: entry.value,
                               onChanged: (v) => set(
@@ -158,10 +158,10 @@ class SettingsScreen extends StatelessWidget {
                       SizedBox(height: gap),
                       const _Appearance(),
                       SizedBox(height: gap),
-                      ListSection(
+                      UnaListSection(
                         header: const Text('Safety'),
                         children: [
-                          ListTile(
+                          UnaListTile(
                             leading: const PhosphorIcon(
                               PhosphorIconsRegular.prohibit,
                             ),
@@ -170,14 +170,14 @@ class SettingsScreen extends StatelessWidget {
                             showChevron: true,
                             onTap: () => _blocked(context),
                           ),
-                          ListTile(
+                          UnaListTile(
                             leading: const PhosphorIcon(
                               PhosphorIconsRegular.sealCheck,
                             ),
                             title: const Text('Photo verification'),
                             value: const Text('Verified'),
                           ),
-                          ListTile(
+                          UnaListTile(
                             leading: const PhosphorIcon(
                               PhosphorIconsRegular.shieldCheck,
                             ),
@@ -192,9 +192,9 @@ class SettingsScreen extends StatelessWidget {
                         ],
                       ),
                       SizedBox(height: gap),
-                      ListSection(
+                      UnaListSection(
                         children: [
-                          ListTile(
+                          UnaListTile(
                             leading: const PhosphorIcon(
                               PhosphorIconsRegular.signOut,
                             ),
@@ -205,7 +205,7 @@ class SettingsScreen extends StatelessWidget {
                               description: 'There is nowhere to log out to. Stay a while!',
                             ),
                           ),
-                          ListTile(
+                          UnaListTile(
                             leading: const PhosphorIcon(
                               PhosphorIconsRegular.trash,
                             ),
@@ -248,18 +248,18 @@ class SettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
               'You have not blocked anyone.',
-              style: Theme.of(context).textTheme.muted,
+              style: UnaTheme.of(context).textTheme.muted,
             ),
           );
         }
-        return ListSection(
+        return UnaListSection(
           children: [
             for (final p in session.blocked)
-              ListTile(
+              UnaListTile(
                 leading: PersonAvatar(p, size: 36),
                 title: Text(p.name),
-                trailing: Button.outline(
-                  size: ButtonSize.sm,
+                trailing: UnaButton.outline(
+                  size: UnaButtonSize.sm,
                   onPressed: () => context.datingNow.unblock(p),
                   child: const Text('Unblock'),
                 ),
@@ -284,7 +284,7 @@ class _SliderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
       child: Column(
@@ -323,7 +323,7 @@ class _Appearance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     return SignalBuilder(
       builder: (context, _) {
         final mode = themeModeProvider.of(context);
@@ -348,39 +348,39 @@ class _Appearance extends StatelessWidget {
             ],
           ),
         );
-        return ListSection(
+        return UnaListSection(
           header: const Text('Appearance'),
           children: [
             row(
               'Theme',
-              SegmentedControl<ThemeMode>(
+              UnaSegmentedControl<UnaThemeMode>(
                 expands: true,
                 value: modeValue,
                 onChanged: (v) => mode.value = v,
                 segments: const [
-                  Segment(value: ThemeMode.light, label: Text('Light')),
-                  Segment(value: ThemeMode.dark, label: Text('Dark')),
-                  Segment(value: ThemeMode.system, label: Text('System')),
+                  UnaSegment(value: UnaThemeMode.light, label: Text('Light')),
+                  UnaSegment(value: UnaThemeMode.dark, label: Text('Dark')),
+                  UnaSegment(value: UnaThemeMode.system, label: Text('System')),
                 ],
               ),
             ),
             row(
               'Liquid Glass',
-              SegmentedControl<LiquidGlassMode>(
+              UnaSegmentedControl<LiquidGlassMode>(
                 expands: true,
                 value: glassValue,
                 onChanged: (v) => glass.value = v,
                 segments: const [
-                  Segment(value: LiquidGlassMode.auto, label: Text('Auto')),
-                  Segment(value: LiquidGlassMode.always, label: Text('On')),
-                  Segment(value: LiquidGlassMode.never, label: Text('Off')),
+                  UnaSegment(value: LiquidGlassMode.auto, label: Text('Auto')),
+                  UnaSegment(value: LiquidGlassMode.always, label: Text('On')),
+                  UnaSegment(value: LiquidGlassMode.never, label: Text('Off')),
                 ],
               ),
             ),
             _SliderTile(
               title: 'Text size',
               value: '${(scaleValue * 100).round()} %',
-              child: Slider(
+              child: UnaSlider(
                 value: scaleValue,
                 min: .85,
                 max: 1.3,

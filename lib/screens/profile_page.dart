@@ -38,12 +38,12 @@ class ProfilePage extends StatelessWidget {
       onDecision!(swipe);
     }
 
-    return Scaffold(
-      appBar: AppBar(title: Text(profile.name)),
+    return UnaScaffold(
+      appBar: UnaAppBar(title: Text(profile.name)),
       body: Builder(
         builder: (context) {
           final bottom = MediaQuery.paddingOf(context).bottom;
-          final background = Theme.of(context).colorScheme.background;
+          final background = UnaTheme.of(context).colorScheme.background;
           return Stack(
             children: [
               Positioned.fill(

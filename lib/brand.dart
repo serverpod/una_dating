@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 /// Una Dating's colours, beside the theme's.
 ///
-/// The theme is `ColorScheme.fromSeed(brandSeed, neutral: brandNeutral)`;
+/// The theme is `UnaColorScheme.fromSeed(brandSeed, neutral: brandNeutral)`;
 /// these are the few colours that are the brand's own rather than a role in
 /// the scheme: the gradient of the logo, the match screen and the like
 /// button, and the three colours a swipe speaks in.

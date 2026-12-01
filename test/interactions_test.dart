@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:una/una.dart' show BottomNavigationBar, Theme;
+import 'package:una/una.dart' show UnaBottomNavigationBar, UnaTheme;
 import 'package:una_dating/data.dart';
 import 'package:una_dating/navigation.dart';
 import 'package:una_dating/screens/chat_screen.dart';
@@ -137,8 +137,8 @@ void main() {
     ) async {
       await pumpApp(tester, size: phoneSize);
       Brightness brightnessOf(Finder finder) =>
-          Theme.of(tester.element(finder.first)).brightness;
-      final bar = find.byType(BottomNavigationBar);
+          UnaTheme.of(tester.element(finder.first)).brightness;
+      final bar = find.byType(UnaBottomNavigationBar);
       expect(brightnessOf(bar), Brightness.dark);
       expect(brightnessOf(find.bySemanticsLabel('Like')), Brightness.dark);
       expect(

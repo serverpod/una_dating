@@ -41,8 +41,8 @@ Future<void> pumpApp(
 
   await tester.pumpWidget(const App());
   themeModeProvider.of(appContext(tester)).value = brightness == Brightness.dark
-      ? ThemeMode.dark
-      : ThemeMode.light;
+      ? UnaThemeMode.dark
+      : UnaThemeMode.light;
   await settle(tester, frames: 24);
 }
 
@@ -68,4 +68,4 @@ Future<void> push(WidgetTester tester, WidgetBuilder builder) async {
 
 /// The form factor the app chose.
 FormFactor formFactorOf(WidgetTester tester) =>
-    Theme.of(appContext(tester)).formFactor;
+    UnaTheme.of(appContext(tester)).formFactor;

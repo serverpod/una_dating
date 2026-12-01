@@ -19,7 +19,7 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final insets = MediaQuery.paddingOf(context);
     final gap = theme.layoutTheme.gap(GapSize.lg);
     return LayoutBuilder(
@@ -36,16 +36,16 @@ class ProfileScreen extends StatelessWidget {
             SizedBox(height: gap),
             const _Strength(),
             SizedBox(height: gap),
-            ListSection(
+            UnaListSection(
               children: [
-                ListTile(
+                UnaListTile(
                   leading: const PhosphorIcon(PhosphorIconsRegular.gearSix),
                   title: const Text('Settings'),
                   subtitle: const Text('Discovery, notifications, appearance'),
                   showChevron: true,
                   onTap: () => openSettings(context),
                 ),
-                ListTile(
+                UnaListTile(
                   leading: const PhosphorIcon(PhosphorIconsRegular.shieldCheck),
                   title: const Text('Safety centre'),
                   subtitle: const Text('Tips for meeting safely, and tools'),
@@ -57,7 +57,7 @@ class ProfileScreen extends StatelessWidget {
                         'Meet in public, tell a friend, trust your gut.',
                   ),
                 ),
-                ListTile(
+                UnaListTile(
                   leading: const PhosphorIcon(PhosphorIconsRegular.lifebuoy),
                   title: const Text('Help and support'),
                   showChevron: true,
@@ -110,7 +110,7 @@ class _PreviewState extends State<_Preview> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final me = context.dating.me;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -143,7 +143,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final scheme = theme.colorScheme;
     final session = context.dating;
     final (strength, _) = session.profileStrength;
@@ -155,7 +155,7 @@ class _Header extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              ProgressRing(
+              UnaProgressRing(
                 value: strength,
                 size: 132,
                 strokeWidth: 5,
@@ -212,14 +212,14 @@ class _Header extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            Button(
+            UnaButton(
               leading: const PhosphorIcon(PhosphorIconsBold.pencilSimple),
               onPressed: () => context.pushPage<void>(
                 (context) => const EditProfileScreen(),
               ),
               child: const Text('Edit profile'),
             ),
-            Button.outline(
+            UnaButton.outline(
               leading: const PhosphorIcon(PhosphorIconsRegular.eye),
               onPressed: () => _preview(context),
               child: const Text('Preview'),
@@ -231,11 +231,11 @@ class _Header extends StatelessWidget {
   }
 
   void _preview(BuildContext context) {
-    showDialog<void>(
+    showUnaDialog<void>(
       context: context,
-      builder: (context) => Dialog(
+      builder: (context) => UnaDialog(
         title: const Text('Your card'),
-        style: const DialogTheme(constraints: BoxConstraints(maxWidth: 380)),
+        style: const UnaDialogTheme(constraints: BoxConstraints(maxWidth: 380)),
         child: const _Preview(),
       ),
     );
@@ -247,7 +247,7 @@ class _PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final gold = context.dating.gold;
     const white = Color(0xFFFFFFFF);
     return Container(
@@ -374,8 +374,8 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
+    final theme = UnaTheme.of(context);
+    return UnaCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -401,9 +401,9 @@ class _Strength extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final (strength, tips) = context.dating.profileStrength;
-    return Card(
+    return UnaCard(
       title: const Text('Profile strength'),
       description: Text(
         tips.isEmpty
@@ -413,15 +413,15 @@ class _Strength extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ProgressBar(value: strength, color: theme.colorScheme.tint),
+          UnaProgressBar(value: strength, color: theme.colorScheme.tint),
           if (tips.isNotEmpty) const Gap.sm(),
           for (final tip in tips)
-            Button.ghost(
+            UnaButton.ghost(
               leading: PhosphorIcon(
                 PhosphorIconsRegular.plusCircle,
                 color: theme.colorScheme.tint,
               ),
-              style: const ButtonTheme(
+              style: const UnaButtonTheme(
                 mainAxisAlignment: MainAxisAlignment.start,
               ),
               onPressed: () => context.pushPage<void>(

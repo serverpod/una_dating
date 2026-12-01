@@ -15,7 +15,7 @@ class MessagesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final insets = MediaQuery.paddingOf(context);
     final gap = theme.layoutTheme.gap(GapSize.md);
     return ListView(
@@ -54,7 +54,7 @@ class NewMatchesRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final session = context.dating;
     final gap = theme.layoutTheme.gap(GapSize.md);
     final fresh = session.newMatches;
@@ -95,7 +95,7 @@ class _MatchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final profile = match.profile;
     return Pressable(
       onPressed: () => openChat(context, match),
@@ -110,7 +110,7 @@ class _MatchTile extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: theme.radii.xl,
-                  child: RevealImage.asset(
+                  child: UnaRevealImage.asset(
                     profile.photos.first,
                     width: 96,
                     height: 124,
@@ -156,7 +156,7 @@ class _Badge extends StatelessWidget {
       shape: BoxShape.circle,
       color: color,
       border: Border.all(
-        color: Theme.of(context).colorScheme.background,
+        color: UnaTheme.of(context).colorScheme.background,
         width: 2.5,
       ),
     ),
@@ -176,7 +176,7 @@ class LikesTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final session = context.dating;
     final likes = session.likesYou;
     const white = Color(0xFFFFFFFF);
@@ -201,7 +201,7 @@ class LikesTile extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     if (likes.isNotEmpty && session.gold)
-                      RevealImage.asset(
+                      UnaRevealImage.asset(
                         likes.first.photos.first,
                         fit: BoxFit.cover,
                       )
@@ -211,7 +211,7 @@ class LikesTile extends StatelessWidget {
                           sigmaX: 12,
                           sigmaY: 12,
                         ),
-                        child: RevealImage.asset(
+                        child: UnaRevealImage.asset(
                           likes.first.photos.first,
                           fit: BoxFit.cover,
                         ),
@@ -269,7 +269,7 @@ class ConversationList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final session = context.dating;
     final threads = session.conversations;
     if (threads.isEmpty) {
@@ -298,7 +298,7 @@ class _ThreadRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final scheme = theme.colorScheme;
     final session = context.dating;
     final profile = match.profile;
@@ -312,7 +312,7 @@ class _ThreadRow extends StatelessWidget {
         ? '${last.fromMe ? 'You' : profile.name} sent a photo'
         : '${last.fromMe ? 'You: ' : ''}${last.text}';
     final yourTurn = !last.fromMe;
-    return ListTile(
+    return UnaListTile(
       selected: selected,
       onTap: () => openChat(context, match),
       leading: PersonAvatar(profile, size: 56, online: profile.online),
@@ -335,8 +335,8 @@ class _ThreadRow extends StatelessWidget {
           ],
           if (yourTurn && !match.unread) ...[
             const Gap.sm(),
-            Badge(
-              variant: BadgeVariant.secondary,
+            UnaBadge(
+              variant: UnaBadgeVariant.secondary,
               child: const Text('Your turn'),
             ),
           ],
@@ -387,7 +387,7 @@ class _Nudge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final scheme = theme.colorScheme;
     final name = match.profile.name;
     return Container(

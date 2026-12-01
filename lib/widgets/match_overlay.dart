@@ -77,7 +77,7 @@ class _MatchScreenState extends State<MatchScreen>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final text = theme.textTheme;
     final profile = widget.match.profile;
     final motion = Motion.of(context);
@@ -91,7 +91,7 @@ class _MatchScreenState extends State<MatchScreen>
         // gradient of the brand's.
         ImageFiltered(
           imageFilter: ui.ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-          child: RevealImage.asset(profile.photos.first, fit: BoxFit.cover),
+          child: UnaRevealImage.asset(profile.photos.first, fit: BoxFit.cover),
         ),
         const DecoratedBox(
           decoration: BoxDecoration(
@@ -214,7 +214,7 @@ class _MatchScreenState extends State<MatchScreen>
                       ),
                     ),
                     const SizedBox(height: 36),
-                    TextField(
+                    UnaTextField(
                       controller: _text,
                       placeholder: Text(
                         'Say something nice to ${profile.name}…',
@@ -240,7 +240,7 @@ class _MatchScreenState extends State<MatchScreen>
                       onPressed: _send,
                     ),
                     const SizedBox(height: 10),
-                    Button.ghost(
+                    UnaButton.ghost(
                       onPressed: () => Navigator.of(context).pop(false),
                       child: Text(
                         'Keep swiping',
@@ -301,7 +301,7 @@ class _Portrait extends StatelessWidget {
 
   // The shadow, the photo clipped to the circle, and the white ring over
   // its edge: what a decoration with an image paints, with the photo a
-  // RevealImage (the shell has precached every portrait, so it is there).
+  // UnaRevealImage (the shell has precached every portrait, so it is there).
   @override
   Widget build(BuildContext context) => Transform.rotate(
     angle: angle,
@@ -325,7 +325,7 @@ class _Portrait extends StatelessWidget {
             border: Border.all(color: const Color(0xFFFFFFFF), width: 4),
           ),
           child: ClipOval(
-            child: RevealImage.asset(
+            child: UnaRevealImage.asset(
               asset,
               fit: BoxFit.cover,
               excludeFromSemantics: true,

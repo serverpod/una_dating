@@ -606,7 +606,7 @@ class _Stamp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final text = UnaTheme.of(context).textTheme;
     return Opacity(
       opacity: opacity,
       child: Transform.rotate(

@@ -12,13 +12,13 @@ class SafetyActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Divider(),
+        const UnaDivider(),
         SizedBox(height: theme.layoutTheme.gap(GapSize.sm)),
-        Button.ghost(
+        UnaButton.ghost(
           leading: const PhosphorIcon(PhosphorIconsRegular.shareNetwork),
           onPressed: () => showDemoToast(
             context,
@@ -26,12 +26,12 @@ class SafetyActions extends StatelessWidget {
           ),
           child: Text('Share ${profile.name}’s profile'),
         ),
-        Button.ghost(
+        UnaButton.ghost(
           leading: const PhosphorIcon(PhosphorIconsRegular.prohibit),
           onPressed: () => confirmBlock(context, profile),
           child: Text('Block ${profile.name}'),
         ),
-        Button.ghost(
+        UnaButton.ghost(
           leading: PhosphorIcon(
             PhosphorIconsRegular.flag,
             color: theme.colorScheme.destructive,
@@ -51,9 +51,9 @@ class SafetyActions extends StatelessWidget {
 /// matches and your conversations.
 Future<void> confirmBlock(BuildContext context, Profile profile) async {
   final session = context.datingNow;
-  final ok = await showDialog<bool>(
+  final ok = await showUnaDialog<bool>(
     context: context,
-    builder: (context) => Dialog(
+    builder: (context) => UnaDialog(
       title: Text('Block ${profile.name}?'),
       description: Text(
         '${profile.name} will not see your profile or be able to message you, '
@@ -61,11 +61,11 @@ Future<void> confirmBlock(BuildContext context, Profile profile) async {
         'Settings.',
       ),
       actions: [
-        Button.outline(
+        UnaButton.outline(
           onPressed: () => Navigator.of(context).pop(false),
           child: const Text('Cancel'),
         ),
-        Button.destructive(
+        UnaButton.destructive(
           onPressed: () => Navigator.of(context).pop(true),
           child: const Text('Block'),
         ),
@@ -78,7 +78,7 @@ Future<void> confirmBlock(BuildContext context, Profile profile) async {
   showDatingToast(
     context,
     '${profile.name} is blocked',
-    variant: ToastVariant.success,
+    variant: UnaToastVariant.success,
     actionLabel: 'Undo',
     onAction: () => session.unblock(profile),
   );
@@ -125,13 +125,13 @@ class _ReportFormState extends State<_ReportForm> {
       navigator.context,
       'Thanks for telling us',
       description: 'Our safety team reviews every report within 24 hours.',
-      variant: ToastVariant.success,
+      variant: UnaToastVariant.success,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -139,26 +139,26 @@ class _ReportFormState extends State<_ReportForm> {
         UnaRadioGroup<String>(
           value: _reason,
           onChanged: (value) => setState(() => _reason = value),
-          child: ListSection(
+          child: UnaListSection(
             children: [
               for (final reason in _reasons)
-                RadioListTile<String>(value: reason, title: Text(reason)),
+                UnaRadioListTile<String>(value: reason, title: Text(reason)),
             ],
           ),
         ),
         SizedBox(height: theme.layoutTheme.gap(GapSize.md)),
-        const Textarea(
+        const UnaTextarea(
           placeholder: Text('Anything else we should know? (optional)'),
           minHeight: 88,
         ),
         SizedBox(height: theme.layoutTheme.gap(GapSize.sm)),
-        CheckboxListTile(
+        UnaCheckboxListTile(
           value: _block,
           onChanged: (value) => setState(() => _block = value ?? false),
           title: Text('Also block ${widget.profile.name}'),
         ),
         SizedBox(height: theme.layoutTheme.gap(GapSize.md)),
-        Button.destructive(
+        UnaButton.destructive(
           onPressed: _reason == null ? null : _submit,
           child: const Text('Send report'),
         ),

@@ -21,7 +21,7 @@ habits.
 ## The app
 
 - `theme.dart`: `themeFor` builds the themes once per (brightness, Liquid
-  Glass) pair: the default style on `ColorScheme.fromSeed(brandSeed,
+  Glass) pair: the default style on `UnaColorScheme.fromSeed(brandSeed,
   neutral: brandNeutral)`, text (`appTextTheme`) in Bricolage Grotesque
   through a static `GoogleFonts` tear-off. `OnPhoto` puts the dark theme
   under the controls that lie on a photograph.
@@ -42,7 +42,7 @@ habits.
   `Timer`s that `dispose` cancels), likes, Gold, your profile and settings.
   `SessionScope` (an `InheritedNotifier`, put in by `App`'s builder) is what
   `context.dating` reads; `context.datingNow` is for callbacks.
-- `shell.dart`: below 1024 a `NavigationScaffold` with the bottom bar and an
+- `shell.dart`: below 1024 a `UnaNavigationScaffold` with the bottom bar and an
   app bar per destination; from 1024 a panel (you, matches, messages, Gold)
   beside the middle, which shows the deck, Likes, your profile or — when
   `openThreadProvider` names one — a conversation with the match's profile
@@ -76,13 +76,14 @@ habits.
 
 - Copy theme text styles, never a bare `TextStyle(fontWeight:)` for a
   whole text.
-- **Read the bars' insets inside the `Scaffold`.** A page's `Scaffold` lays
-  its app bar over the body and reports it in the body's `MediaQuery`;
-  read above it, the padding is zero and the content starts under the bar.
-  A page that builds its own `Scaffold` reads it in a `Builder` in `body`.
+- **Read the bars' insets inside the `UnaScaffold`.** A page's
+  `UnaScaffold` lays its app bar over the body and reports it in the body's
+  `MediaQuery`; read above it, the padding is zero and the content starts
+  under the bar. A page that builds its own `UnaScaffold` reads it in a
+  `Builder` in `body`.
 - Nothing is a dead end: a control with nowhere to go answers with a toast
   (`showDemoToast`). Nothing is ever charged: Gold is a switch.
-- **Photographs are `RevealImage`s**, and what comes next is precached
+- **Photographs are `UnaRevealImage`s**, and what comes next is precached
   (`precachePhotos`) so a swipe never lands on a placeholder: the deck,
   whenever another card comes to the top, loads every photo of the top
   card and the first photo of the three after it; `openProfile` and

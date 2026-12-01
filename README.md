@@ -53,7 +53,7 @@ you use it, and nothing leaves the app. `?tab=likes` (or `messages`,
 ## The look
 
 The package's default style (Fluid) on its own colours:
-`ColorScheme.fromSeed` with a hot rose (`#E6336F`) and warm greys with a
+`UnaColorScheme.fromSeed` with a hot rose (`#E6336F`) and warm greys with a
 blush in them, a rose-to-magenta gradient for the brand, and the three
 colours a swipe speaks in: green for a like, rose for a pass and blue for a
 super like. Text is Bricolage Grotesque. The logo is drawn in code

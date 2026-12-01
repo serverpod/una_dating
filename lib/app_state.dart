@@ -11,7 +11,7 @@ import 'package:una/una.dart';
 
 /// Light by default: the photographs carry the colour. Dark is one tap
 /// away.
-final themeModeProvider = Provider((_) => Signal(ThemeMode.light));
+final themeModeProvider = Provider((_) => Signal(UnaThemeMode.light));
 
 /// Whether the app draws with Liquid Glass: `auto` on iOS and macOS, as the
 /// package decides, or forced on or off — off to see on an iPhone what every
@@ -37,6 +37,7 @@ void toggleThemeMode(BuildContext context) {
   themeModeProvider
       .of(context)
       .updateValue(
-        (mode) => mode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
+        (mode) =>
+            mode == UnaThemeMode.dark ? UnaThemeMode.light : UnaThemeMode.dark,
       );
 }

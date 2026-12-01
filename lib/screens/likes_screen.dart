@@ -34,7 +34,7 @@ class _LikesScreenState extends State<LikesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final session = context.dating;
     final insets = MediaQuery.paddingOf(context);
     final gap = theme.layoutTheme.gap(GapSize.md);
@@ -71,16 +71,19 @@ class _LikesScreenState extends State<LikesScreen> {
               SizedBox(height: gap),
             ],
             Center(
-              child: TabBar<_LikesTab>(
+              child: UnaTabBar<_LikesTab>(
                 value: _tab,
                 onChanged: (tab) => setState(() => _tab = tab),
-                variant: TabBarVariant.segmented,
+                variant: UnaTabBarVariant.segmented,
                 tabs: [
-                  Tab(
+                  UnaTab(
                     value: _LikesTab.likes,
                     child: Text('${likes.length} likes'),
                   ),
-                  const Tab(value: _LikesTab.picks, child: Text('Top picks')),
+                  const UnaTab(
+                    value: _LikesTab.picks,
+                    child: Text('Top picks'),
+                  ),
                 ],
               ),
             ),
@@ -184,9 +187,9 @@ class _LikeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     const white = Color(0xFFFFFFFF);
-    final photo = RevealImage.asset(profile.photos.first, fit: BoxFit.cover);
+    final photo = UnaRevealImage.asset(profile.photos.first, fit: BoxFit.cover);
     return Pressable(
       onPressed: onOpen,
       semanticLabel: hidden
@@ -433,7 +436,7 @@ class _PlansState extends State<_Plans> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final scheme = theme.colorScheme;
     final plan = _plans[_plan];
     final weekly = plan.weekly * _discount;
@@ -457,14 +460,14 @@ class _PlansState extends State<_Plans> {
           ],
         ),
         const SizedBox(height: 16),
-        SegmentedControl<_Term>(
+        UnaSegmentedControl<_Term>(
           expands: true,
           value: _term,
           onChanged: (t) => setState(() => _term = t),
           segments: const [
-            Segment(value: _Term.week, label: Text('1 week')),
-            Segment(value: _Term.month, label: Text('1 month')),
-            Segment(value: _Term.half, label: Text('6 months')),
+            UnaSegment(value: _Term.week, label: Text('1 week')),
+            UnaSegment(value: _Term.month, label: Text('1 month')),
+            UnaSegment(value: _Term.half, label: Text('6 months')),
           ],
         ),
         const SizedBox(height: 16),
@@ -511,7 +514,7 @@ class _PlansState extends State<_Plans> {
               'Welcome to Una ${plan.name} ✨',
               description:
                   'A demo: nothing was charged. Your likes are unblurred.',
-              variant: ToastVariant.success,
+              variant: UnaToastVariant.success,
             );
           },
         ),
@@ -539,7 +542,7 @@ class _PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final scheme = theme.colorScheme;
     const white = Color(0xFFFFFFFF);
     return Pressable(

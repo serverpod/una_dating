@@ -129,7 +129,7 @@ class DeckButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final liquid = LiquidGlass.isActive(
       context,
@@ -143,11 +143,11 @@ class DeckButton extends StatelessWidget {
     )!;
     Widget button = Transform.scale(
       scale: 1 + f * .12,
-      child: IconButton.glass(
+      child: UnaIconButton.glass(
         icon: PhosphorIcon(icon, size: iconSize ?? size * .44),
         semanticLabel: semanticLabel,
         onPressed: onPressed,
-        style: ButtonTheme(
+        style: UnaButtonTheme(
           width: size,
           height: size,
           pressScale: .88,
@@ -173,7 +173,7 @@ class DeckButton extends StatelessWidget {
       ),
     );
     if (badge != null) {
-      button = IndicatorBadge(
+      button = UnaIndicatorBadge(
         count: badge,
         color: color,
         showZero: true,
