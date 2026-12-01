@@ -6,7 +6,7 @@
     "background_color": "#F6F4F5",
     "theme_color": "#CD0B5B",
     "description": "Una Dating is a fictional dating app: a deck of profiles to swipe, matches, conversations, who likes you and your own profile. It is a demo built entirely with Una kit, a Flutter UI package.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
