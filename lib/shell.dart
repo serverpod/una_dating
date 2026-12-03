@@ -200,7 +200,6 @@ class _DesktopShell extends StatelessWidget {
             child: ChatView(
               key: ValueKey(match.profile.id),
               match: match,
-              showHeader: true,
             ),
           ),
           if (showProfile)

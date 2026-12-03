@@ -38,7 +38,12 @@ class ChatPage extends StatelessWidget {
         title: _Title(match: match),
         actions: [_ThreadMenu(match: match)],
       ),
-      body: ChatView(match: match),
+      // The composer rides the keyboard; the messages scroll under it.
+      footer: ColoredBox(
+        color: UnaTheme.of(context).colorScheme.background,
+        child: SafeArea(top: false, child: ChatComposer(match: match)),
+      ),
+      body: ChatMessages(match: match, underBars: true),
     );
   }
 }
@@ -188,22 +193,141 @@ Future<void> _confirmUnmatch(BuildContext context, Match match) async {
   Navigator.of(context).popUntil((route) => route.isFirst);
 }
 
-/// A conversation: the messages, the typing bubble, read receipts, and the
-/// composer with stickers and photos.
+/// A conversation in a pane, on a desktop: its own bar, the messages and
+/// the composer under them.
 ///
-/// With [showHeader] (the desktop's middle) it brings its own bar; a phone's
-/// page has an app bar instead.
-class ChatView extends StatefulWidget {
-  const ChatView({required this.match, this.showHeader = false, super.key});
+/// A phone's page ([ChatPage]) has an app bar instead and puts the
+/// composer in its scaffold's footer, which rides the keyboard.
+class ChatView extends StatelessWidget {
+  const ChatView({required this.match, super.key});
 
   final Match match;
-  final bool showHeader;
 
   @override
-  State<ChatView> createState() => _ChatViewState();
+  Widget build(BuildContext context) {
+    final theme = UnaTheme.of(context);
+    final gap = theme.layoutTheme.gap(GapSize.md);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: gap, vertical: 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _Title(match: match),
+                ),
+              ),
+              _ThreadMenu(match: match),
+            ],
+          ),
+        ),
+        const UnaDivider(margin: EdgeInsets.zero),
+        Expanded(child: ChatMessages(match: match)),
+        ChatComposer(match: match),
+      ],
+    );
+  }
 }
 
-class _ChatViewState extends State<ChatView> {
+/// A conversation's messages, the typing bubble and the read receipts.
+class ChatMessages extends StatelessWidget {
+  const ChatMessages({required this.match, this.underBars = false, super.key});
+
+  final Match match;
+
+  /// Whether this is a scaffold's body, with the app bar and the composer
+  /// laid over its ends: the messages then keep clear of both, and scroll
+  /// under them.
+  final bool underBars;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = UnaTheme.of(context);
+    final session = context.dating;
+    final messages = match.messages;
+    final typing = session.isTyping(match);
+    final gap = theme.layoutTheme.gap(GapSize.md);
+    // A padding of our own replaces the chat list's insets for the bars a
+    // scaffold lays over its body, as a `ListView`'s does: their heights go
+    // in with it.
+    final bars = underBars ? MediaQuery.paddingOf(context) : EdgeInsets.zero;
+    final lastMine = messages.lastWhere(
+      (m) => m.fromMe,
+      orElse: () => Message(id: -1, fromMe: true, sentAt: DateTime(0)),
+    );
+    if (match.unread) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) context.datingNow.markRead(match);
+      });
+    }
+    if (messages.isEmpty && !typing) {
+      return Padding(
+        padding: EdgeInsets.only(top: bars.top, bottom: bars.bottom),
+        child: _EmptyThread(
+          match: match,
+          onPick: (text) => context.datingNow.send(match, text: text),
+        ),
+      );
+    }
+    return UnaChatList<Message>(
+      messages: messages,
+      idOf: (m) => m.id,
+      sameGroup: (a, b) =>
+          a.fromMe == b.fromMe && b.sentAt.difference(a.sentAt).inMinutes < 20,
+      directionOf: (m) => m.fromMe
+          ? UnaChatBubbleDirection.outgoing
+          : UnaChatBubbleDirection.incoming,
+      padding: EdgeInsets.fromLTRB(
+        gap,
+        gap + bars.top,
+        gap,
+        gap + bars.bottom,
+      ),
+      header: _MatchedHeader(match: match),
+      footer: typing
+          ? Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  PersonAvatar(match.profile, size: 28),
+                  const Gap.sm(),
+                  const UnaChatBubble(
+                    direction: UnaChatBubbleDirection.incoming,
+                    child: UnaTypingIndicator(),
+                  ),
+                ],
+              ),
+            )
+          : null,
+      itemBuilder: (context, item) => _MessageRow(
+        match: match,
+        item: item,
+        receipt: item.message.id == lastMine.id
+            ? (lastMine.read ? 'Read' : 'Sent')
+            : null,
+      ),
+    );
+  }
+}
+
+/// The composer of a conversation: stickers, a photo, the field and Send.
+///
+/// On a phone it is the page's `UnaScaffold.footer`, on the page's own
+/// colour, so it rides the keyboard and the messages pass under it.
+class ChatComposer extends StatefulWidget {
+  const ChatComposer({required this.match, super.key});
+
+  final Match match;
+
+  @override
+  State<ChatComposer> createState() => _ChatComposerState();
+}
+
+class _ChatComposerState extends State<ChatComposer> {
   final _text = TextEditingController();
   final _focus = FocusNode();
 
@@ -220,8 +344,8 @@ class _ChatViewState extends State<ChatView> {
     super.dispose();
   }
 
-  void _send({String? text, String? photo, String? sticker}) {
-    final value = text ?? _text.text.trim();
+  void _send({String? photo, String? sticker}) {
+    final value = _text.text.trim();
     if (photo == null && sticker == null && value.isEmpty) return;
     context.datingNow.send(
       widget.match,
@@ -229,7 +353,7 @@ class _ChatViewState extends State<ChatView> {
       photo: photo,
       sticker: sticker,
     );
-    if (text == null && photo == null && sticker == null) {
+    if (photo == null && sticker == null) {
       _text.clear();
       _focus.requestFocus();
     }
@@ -241,129 +365,50 @@ class _ChatViewState extends State<ChatView> {
     final scheme = theme.colorScheme;
     final session = context.dating;
     final match = widget.match;
-    final messages = match.messages;
-    final typing = session.isTyping(match);
     final gap = theme.layoutTheme.gap(GapSize.md);
-    final lastMine = messages.lastWhere(
-      (m) => m.fromMe,
-      orElse: () => Message(id: -1, fromMe: true, sentAt: DateTime(0)),
-    );
-    if (match.unread) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) session.markRead(match);
-      });
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.showHeader) ...[
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: gap, vertical: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: _Title(match: match),
-                  ),
-                ),
-                _ThreadMenu(match: match),
-              ],
+    return Padding(
+      padding: EdgeInsets.fromLTRB(gap, 8, gap, gap),
+      child: Row(
+        children: [
+          _StickerButton(onPick: (s) => _send(sticker: s)),
+          UnaIconButton.ghost(
+            icon: PhosphorIcon(PhosphorIconsRegular.image, color: scheme.tint),
+            semanticLabel: 'Send a photo',
+            onPressed: () => _send(
+              photo: session
+                  .myPhotos[match.messages.length % session.myPhotos.length],
             ),
           ),
-          const UnaDivider(margin: EdgeInsets.zero),
+          const Gap.xs(),
+          Expanded(
+            child: UnaTextField(
+              controller: _text,
+              focusNode: _focus,
+              placeholder: const Text('Type a message'),
+              textInputAction: TextInputAction.send,
+              onSubmitted: (_) => _send(),
+              // A phone's browser unfocuses a field on a tap outside it,
+              // Send included: there the keyboard stays until the list is
+              // dragged.
+              onTapOutside: theme.formFactor == FormFactor.mobile
+                  ? (_) {}
+                  : null,
+              decoration: UnaDecoration(
+                color: scheme.muted,
+                border: UnaBorder.all(
+                  color: const Color(0x00000000),
+                  borderRadius: BorderRadius.circular(22),
+                ),
+              ),
+            ),
+          ),
+          const Gap.sm(),
+          _SendButton(
+            enabled: _text.text.trim().isNotEmpty,
+            onPressed: () => _send(),
+          ),
         ],
-        Expanded(
-          child: messages.isEmpty && !typing
-              ? _EmptyThread(
-                  match: match,
-                  onPick: (t) => _send(text: t),
-                )
-              : UnaChatList<Message>(
-                  messages: messages,
-                  idOf: (m) => m.id,
-                  sameGroup: (a, b) =>
-                      a.fromMe == b.fromMe &&
-                      b.sentAt.difference(a.sentAt).inMinutes < 20,
-                  directionOf: (m) => m.fromMe
-                      ? UnaChatBubbleDirection.outgoing
-                      : UnaChatBubbleDirection.incoming,
-                  padding: EdgeInsets.fromLTRB(gap, gap, gap, gap),
-                  header: _MatchedHeader(match: match),
-                  footer: typing
-                      ? Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              PersonAvatar(match.profile, size: 28),
-                              const Gap.sm(),
-                              const UnaChatBubble(
-                                direction: UnaChatBubbleDirection.incoming,
-                                child: UnaTypingIndicator(),
-                              ),
-                            ],
-                          ),
-                        )
-                      : null,
-                  itemBuilder: (context, item) => _MessageRow(
-                    match: match,
-                    item: item,
-                    receipt: item.message.id == lastMine.id
-                        ? (lastMine.read ? 'Read' : 'Sent')
-                        : null,
-                  ),
-                ),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            gap,
-            8,
-            gap,
-            gap +
-                (widget.showHeader ? 0 : MediaQuery.paddingOf(context).bottom),
-          ),
-          child: Row(
-            children: [
-              _StickerButton(onPick: (s) => _send(sticker: s)),
-              UnaIconButton.ghost(
-                icon: PhosphorIcon(
-                  PhosphorIconsRegular.image,
-                  color: scheme.tint,
-                ),
-                semanticLabel: 'Send a photo',
-                onPressed: () => _send(
-                  photo:
-                      session.myPhotos[match.messages.length %
-                          session.myPhotos.length],
-                ),
-              ),
-              const Gap.xs(),
-              Expanded(
-                child: UnaTextField(
-                  controller: _text,
-                  focusNode: _focus,
-                  placeholder: const Text('Type a message'),
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (_) => _send(),
-                  decoration: UnaDecoration(
-                    color: scheme.muted,
-                    border: UnaBorder.all(
-                      color: const Color(0x00000000),
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                  ),
-                ),
-              ),
-              const Gap.sm(),
-              _SendButton(
-                enabled: _text.text.trim().isNotEmpty,
-                onPressed: () => _send(),
-              ),
-            ],
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

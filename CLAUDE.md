@@ -83,6 +83,14 @@ habits.
   `Builder` in `body`.
 - Nothing is a dead end: a control with nowhere to go answers with a toast
   (`showDemoToast`). Nothing is ever charged: Gold is a switch.
+- **The keyboard is una's job; a screen only has to scroll** (una's
+  keyboard guide). A phone's conversation (`ChatPage`) has `ChatMessages`
+  as its scaffold's body and `ChatComposer` as its `footer`, which rides
+  the keyboard; the `UnaChatList` has a padding of its own, which
+  replaces its insets for the bars laid over a scaffold's body, so
+  `underBars` adds their heights to it. The match moment is a route with no scaffold: what it says is
+  in a `KeyboardAvoider`, over a picture that stays put. Nothing reads
+  `MediaQuery.viewInsets`.
 - **Photographs are `UnaRevealImage`s**, and what comes next is precached
   (`precachePhotos`) so a swipe never lands on a placeholder: the deck,
   whenever another card comes to the top, loads every photo of the top
@@ -103,6 +111,12 @@ habits.
   like button and a match, a drag that passes and one that springs back,
   rewind, the arrow keys, a conversation that is read and answered, Gold,
   editing the profile and blocking.
+- `test/keyboard_test.dart` gives a phone (390 × 844) a keyboard and
+  types in every text field there is: a conversation's composer, Edit
+  profile, a prompt's answer, a report's note and the match moment's
+  first message. Each field has to end above the keys with nothing
+  overflowing (`expectFieldsClearTheKeyboard`, from una's keyboard
+  guide). A new screen with a text field gets a test there.
 - `test/app_icons_test.dart` paints the logo mark; with
   `UPDATE_APP_ICONS=1` it writes the web icons.
 - `test/support.dart`: the window sizes, `pumpApp` and `settle`.

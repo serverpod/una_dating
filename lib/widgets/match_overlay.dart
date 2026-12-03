@@ -107,150 +107,155 @@ class _MatchScreenState extends State<MatchScreen>
             painter: _ConfettiPainter(_confetti, _particles),
           ),
         ),
-        SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SpringBuilder(
-                      value: _shown ? 1 : 0,
-                      spring: motion.bouncy,
-                      builder: (context, v, child) => Opacity(
-                        opacity: v.clamp(0.0, 1.0),
-                        child: Transform.scale(
-                          scale: .6 + .4 * v,
-                          child: child,
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            'It’s a',
-                            style: text.h3.copyWith(
-                              color: white,
-                              fontWeight: FontWeight.w500,
-                            ),
+        // This route has no scaffold: the picture and the confetti stay
+        // where they are under the keyboard, and the moment itself ends
+        // where the keys begin and scrolls its field into what is left.
+        KeyboardAvoider(
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SpringBuilder(
+                        value: _shown ? 1 : 0,
+                        spring: motion.bouncy,
+                        builder: (context, v, child) => Opacity(
+                          opacity: v.clamp(0.0, 1.0),
+                          child: Transform.scale(
+                            scale: .6 + .4 * v,
+                            child: child,
                           ),
-                          GradientMask(
-                            gradient: const LinearGradient(
-                              colors: [
-                                Color(0xFFFFB3C7),
-                                Color(0xFFFF6A9A),
-                                Color(0xFFFFD36E),
-                              ],
-                            ),
-                            child: Text(
-                              'Match!',
-                              style: text.h1.copyWith(
-                                fontSize: 64,
-                                height: 1,
-                                fontWeight: FontWeight.w800,
-                                fontStyle: FontStyle.italic,
-                                letterSpacing: -2,
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              'It’s a',
+                              style: text.h3.copyWith(
                                 color: white,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Gap.md(),
-                    Text(
-                      widget.match.superLike
-                          ? 'Your super like worked. You and ${profile.name} like each other.'
-                          : 'You and ${profile.name} like each other.',
-                      textAlign: TextAlign.center,
-                      style: text.p.copyWith(color: const Color(0xD9FFFFFF)),
-                    ),
-                    const SizedBox(height: 32),
-                    SizedBox(
-                      height: avatar + 20,
-                      width: avatar * 2.1,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        alignment: Alignment.center,
-                        children: [
-                          _SwingIn(
-                            shown: _shown,
-                            from: -1,
-                            child: _Portrait(MyProfile.avatar, avatar, -.14),
-                          ),
-                          _SwingIn(
-                            shown: _shown,
-                            from: 1,
-                            child: _Portrait(profile.avatar, avatar, .14),
-                          ),
-                          PopIn(
-                            visible: _shown,
-                            spring: motion.bouncy,
-                            child: Container(
-                              width: 52,
-                              height: 52,
-                              decoration: ShadowDecoration.box(
-                                shape: BoxShape.circle,
-                                gradient: brandGradient,
-                                border: Border.all(color: white, width: 3),
-                                shadows: const [
-                                  BoxShadow(
-                                    color: Color(0x66000000),
-                                    blurRadius: 16,
-                                  ),
+                            GradientMask(
+                              gradient: const LinearGradient(
+                                colors: [
+                                  Color(0xFFFFB3C7),
+                                  Color(0xFFFF6A9A),
+                                  Color(0xFFFFD36E),
                                 ],
                               ),
-                              child: const Center(
-                                child: PhosphorIcon(
-                                  PhosphorIconsFill.heart,
+                              child: Text(
+                                'Match!',
+                                style: text.h1.copyWith(
+                                  fontSize: 64,
+                                  height: 1,
+                                  fontWeight: FontWeight.w800,
+                                  fontStyle: FontStyle.italic,
+                                  letterSpacing: -2,
                                   color: white,
-                                  size: 26,
                                 ),
                               ),
                             ),
+                          ],
+                        ),
+                      ),
+                      const Gap.md(),
+                      Text(
+                        widget.match.superLike
+                            ? 'Your super like worked. You and ${profile.name} like each other.'
+                            : 'You and ${profile.name} like each other.',
+                        textAlign: TextAlign.center,
+                        style: text.p.copyWith(color: const Color(0xD9FFFFFF)),
+                      ),
+                      const SizedBox(height: 32),
+                      SizedBox(
+                        height: avatar + 20,
+                        width: avatar * 2.1,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.center,
+                          children: [
+                            _SwingIn(
+                              shown: _shown,
+                              from: -1,
+                              child: _Portrait(MyProfile.avatar, avatar, -.14),
+                            ),
+                            _SwingIn(
+                              shown: _shown,
+                              from: 1,
+                              child: _Portrait(profile.avatar, avatar, .14),
+                            ),
+                            PopIn(
+                              visible: _shown,
+                              spring: motion.bouncy,
+                              child: Container(
+                                width: 52,
+                                height: 52,
+                                decoration: ShadowDecoration.box(
+                                  shape: BoxShape.circle,
+                                  gradient: brandGradient,
+                                  border: Border.all(color: white, width: 3),
+                                  shadows: const [
+                                    BoxShadow(
+                                      color: Color(0x66000000),
+                                      blurRadius: 16,
+                                    ),
+                                  ],
+                                ),
+                                child: const Center(
+                                  child: PhosphorIcon(
+                                    PhosphorIconsFill.heart,
+                                    color: white,
+                                    size: 26,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 36),
+                      UnaTextField(
+                        controller: _text,
+                        placeholder: Text(
+                          'Say something nice to ${profile.name}…',
+                        ),
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _send(),
+                        style: text.p.copyWith(color: white),
+                        decoration: UnaDecoration(
+                          color: const Color(0x26FFFFFF),
+                          border: UnaBorder.all(
+                            color: const Color(0x40FFFFFF),
+                            borderRadius: BorderRadius.circular(24),
                           ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 36),
-                    UnaTextField(
-                      controller: _text,
-                      placeholder: Text(
-                        'Say something nice to ${profile.name}…',
-                      ),
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _send(),
-                      style: text.p.copyWith(color: white),
-                      decoration: UnaDecoration(
-                        color: const Color(0x26FFFFFF),
-                        border: UnaBorder.all(
-                          color: const Color(0x40FFFFFF),
-                          borderRadius: BorderRadius.circular(24),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    GradientButton(
-                      label: 'Send a message',
-                      leading: const PhosphorIcon(
-                        PhosphorIconsFill.chatCircleDots,
+                      const SizedBox(height: 14),
+                      GradientButton(
+                        label: 'Send a message',
+                        leading: const PhosphorIcon(
+                          PhosphorIconsFill.chatCircleDots,
+                        ),
+                        expand: true,
+                        onPressed: _send,
                       ),
-                      expand: true,
-                      onPressed: _send,
-                    ),
-                    const SizedBox(height: 10),
-                    UnaButton.ghost(
-                      onPressed: () => Navigator.of(context).pop(false),
-                      child: Text(
-                        'Keep swiping',
-                        style: text.p.copyWith(
-                          color: white,
-                          fontWeight: FontWeight.w600,
+                      const SizedBox(height: 10),
+                      UnaButton.ghost(
+                        onPressed: () => Navigator.of(context).pop(false),
+                        child: Text(
+                          'Keep swiping',
+                          style: text.p.copyWith(
+                            color: white,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
