@@ -35,7 +35,7 @@ habits.
 - `data.dart`: every profile (`deckProfiles` in deck order; Nadia, Mateo and
   Hana are matches from the start), you (`MyProfile`), the interests and
   prompts to choose from, openers and stickers. A profile's photos are
-  `assets/images/<id>_<n>.jpg` and its portrait `avatar_<id>.jpg`, unless
+  `assets/images/<id>_<n>.webp` and its portrait `avatar_<id>.webp`, unless
   `photoList`/`avatarAsset` say otherwise (your own card does).
 - `session.dart`: `DatingSession`, a `ChangeNotifier` with the deck and its
   history (for rewind), matches and messages (a reply is typed and sent on

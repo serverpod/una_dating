@@ -82,10 +82,10 @@ class Profile {
   /// The photographs, the portrait first.
   List<String> get photos =>
       photoList ??
-      [for (var i = 1; i <= photoCount; i++) 'assets/images/${id}_$i.jpg'];
+      [for (var i = 1; i <= photoCount; i++) 'assets/images/${id}_$i.webp'];
 
   /// A square crop of the portrait.
-  String get avatar => avatarAsset ?? 'assets/images/avatar_$id.jpg';
+  String get avatar => avatarAsset ?? 'assets/images/avatar_$id.webp';
 
   String get initials => name.characters.first;
 
@@ -463,15 +463,15 @@ class MyProfile {
   static const age = 29;
   static const job = 'Photographer';
   static const city = 'Lisbon';
-  static const avatar = 'assets/images/avatar_me.jpg';
+  static const avatar = 'assets/images/avatar_me.webp';
 
   /// Your photographs, in the order you start with.
   static const photos = [
-    'assets/images/me_1.jpg',
-    'assets/images/me_3.jpg',
-    'assets/images/me_2.jpg',
-    'assets/images/me_4.jpg',
-    'assets/images/me_5.jpg',
+    'assets/images/me_1.webp',
+    'assets/images/me_3.webp',
+    'assets/images/me_2.webp',
+    'assets/images/me_4.webp',
+    'assets/images/me_5.webp',
   ];
 
   static const bio =
